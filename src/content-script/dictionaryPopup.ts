@@ -119,22 +119,22 @@ export async function showDictionaryPopup(
     const theme = await getTheme();
     const isDark = theme === "dark";
 
-    popup.style.cssText = `
-      position: absolute;
-      left: ${popupX}px;
-      top: ${popupY}px;
-      width: ${POPUP_WIDTH}px;
-      height: ${popupInitialHeight}px;
-      border: none;
-      border-radius: 8px;
-      box-shadow: 0 10px 30px ${isDark ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.3)"};
-      z-index: 99999;
-      background: ${isDark ? "#0f172a" : "white"};
-      overflow: hidden;
-      opacity: 0;
-      visibility: hidden;
-      color-scheme: ${isDark ? "dark" : "light"};
-    `;
+    Object.assign(popup.style, {
+      position: "absolute",
+      left: `${popupX}px`,
+      top: `${popupY}px`,
+      width: `${POPUP_WIDTH}px`,
+      height: `${popupInitialHeight}px`,
+      border: "none",
+      borderRadius: "8px",
+      boxShadow: `0 10px 30px ${isDark ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.3)"}`,
+      zIndex: "99999",
+      background: isDark ? "#0f172a" : "white",
+      overflow: "hidden",
+      opacity: "0",
+      visibility: "hidden",
+      colorScheme: isDark ? "dark" : "light",
+    });
 
     document.body.appendChild(popup);
     setDictionaryPopup(popup);
