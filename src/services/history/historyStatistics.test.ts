@@ -62,6 +62,26 @@ describe("getHistoryEntryStatistics", () => {
     expect(["B", "KB"]).toContain(stats?.historySizeUnit);
   });
 
+  it("formats larger history payloads as KB and MB", () => {
+    const kilobyteStats = getHistoryEntryStatistics([
+      makeEntry({
+        id: "kb",
+        timestamp: 1,
+        translation: makeSentenceTranslation({ text: "x".repeat(2_000) }),
+      }),
+    ]);
+    expect(kilobyteStats?.historySizeUnit).toBe("KB");
+
+    const megabyteStats = getHistoryEntryStatistics([
+      makeEntry({
+        id: "mb",
+        timestamp: 2,
+        translation: makeSentenceTranslation({ text: "x".repeat(1_100_000) }),
+      }),
+    ]);
+    expect(megabyteStats?.historySizeUnit).toBe("MB");
+  });
+
   it("returns a non-null result for a single entry", () => {
     const entries = [makeEntry({ id: "x", timestamp: 999 })];
     expect(getHistoryEntryStatistics(entries)).not.toBeNull();

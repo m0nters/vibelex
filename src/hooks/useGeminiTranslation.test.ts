@@ -206,5 +206,101 @@ describe("useGeminiTranslation", () => {
         "Network timeout",
       );
     });
+
+    it("does not replace the active request with an AbortError", async () => {
+      vi.mocked(chrome.storage.sync.get).mockResolvedValue({});
+      let rejectFirst!: (error: Error) => void;
+      const firstRequest = new Promise<never>((_, reject) => {
+        rejectFirst = reject;
+      });
+      vi.mocked(processTranslation)
+        .mockReturnValueOnce(firstRequest)
+        .mockResolvedValueOnce(SENTENCE_OBJ);
+
+      const { result } = renderHook(() => useGeminiTranslation());
+
+      await act(async () => {
+        result.current.translateText("first");
+        await Promise.resolve();
+      });
+      const firstSignal = vi.mocked(processTranslation).mock.calls[0][3];
+
+      await act(async () => {
+        await result.current.translateText("second");
+      });
+
+      expect(firstSignal?.aborted).toBe(true);
+      expect(result.current.result.text).toBe("second");
+      expect(result.current.result.error).toBeUndefined();
+
+      await act(async () => {
+        rejectFirst(new DOMException("aborted", "AbortError"));
+      });
+    });
+  });
+
+  describe("language changes", () => {
+    it("persists a target language and re-translates existing text", async () => {
+      const stored = { translatedLangCode: "vi", sourceLangCode: "en" };
+      vi.mocked(chrome.storage.sync.get).mockImplementation(async () => stored);
+      vi.mocked(chrome.storage.sync.set).mockResolvedValue(undefined);
+      vi.mocked(processTranslation).mockResolvedValue(SENTENCE_OBJ);
+
+      const { result } = renderHook(() => useGeminiTranslation());
+      await waitFor(() => expect(result.current.translatedLangCode).toBe("vi"));
+
+      await act(async () => {
+        await result.current.translateText("Hello world");
+      });
+      vi.mocked(processTranslation).mockClear();
+
+      await act(async () => {
+        await result.current.changeTargetLang("ja");
+      });
+
+      expect(result.current.translatedLangCode).toBe("ja");
+      expect(chrome.storage.sync.set).toHaveBeenCalledWith({
+        translatedLangCode: "ja",
+      });
+      expect(processTranslation).toHaveBeenCalledWith(
+        "Hello world",
+        "vi",
+        "en",
+        expect.any(AbortSignal),
+      );
+    });
+
+    it("persists a source language without translating when no text exists", async () => {
+      vi.mocked(chrome.storage.sync.get).mockResolvedValue({});
+      vi.mocked(chrome.storage.sync.set).mockResolvedValue(undefined);
+      const { result } = renderHook(() => useGeminiTranslation());
+
+      await act(async () => {
+        await result.current.changeSourceLang("fr");
+      });
+
+      expect(result.current.sourceLangCode).toBe("fr");
+      expect(chrome.storage.sync.set).toHaveBeenCalledWith({
+        sourceLangCode: "fr",
+      });
+      expect(processTranslation).not.toHaveBeenCalled();
+    });
+
+    it("keeps the selected language even when persistence fails", async () => {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.mocked(chrome.storage.sync.get).mockResolvedValue({});
+      vi.mocked(chrome.storage.sync.set).mockRejectedValue(
+        new Error("storage unavailable"),
+      );
+      const { result } = renderHook(() => useGeminiTranslation());
+
+      await act(async () => {
+        await result.current.changeSourceLang("de");
+      });
+
+      expect(result.current.sourceLangCode).toBe("de");
+      expect(errorSpy).toHaveBeenCalled();
+      errorSpy.mockRestore();
+    });
   });
 });

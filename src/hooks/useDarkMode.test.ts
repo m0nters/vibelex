@@ -140,20 +140,16 @@ describe("useDarkMode", () => {
     it("does not cause infinite write-back when onChanged fires with current value", () => {
       renderHook(() => useDarkMode());
 
-      // Clear all mocks AFTER initial mount (which writes "light" to storage)
-      vi.clearAllMocks();
+    const handler = vi.mocked(chrome.storage.onChanged.addListener).mock
+      .calls[0]?.[0] as (
+      changes: { [key: string]: chrome.storage.StorageChange },
+      namespace: string,
+    ) => void;
+    expect(handler).toEqual(expect.any(Function));
 
-      const handler = vi.mocked(chrome.storage.onChanged.addListener).mock
-        .calls[0]?.[0] as
-        | ((
-            changes: { [key: string]: chrome.storage.StorageChange },
-            namespace: string,
-          ) => void)
-        | undefined;
-
-      // If handler is undefined after clearAllMocks, re-render to get it
-      // This shouldn't happen since addListener was called before clearAllMocks
-      if (!handler) return;
+    // Clear only the write spy from the initial effect. Keeping the listener
+    // call history makes this test exercise the real callback.
+    vi.mocked(chrome.storage.local.set).mockClear();
 
       // Simulate onChanged with "light" (same as current state)
       act(() => {

@@ -50,6 +50,62 @@ const mockEntries: HistoryEntry[] = [
   },
 ];
 
+const complexDictionaryEntry: DictionaryEntry = {
+  word: "run",
+  source_language_code: "en",
+  translated_language_code: "vi",
+  verb_forms: [{ label: "past", form: "ran" }],
+  meanings: [
+    {
+      pronunciation: {
+        UK: { ipa: ["/rʌn/"], tts_code: "en-GB" },
+      },
+      part_of_speech: "verb",
+      definition: "move quickly",
+      examples: [
+        {
+          text: "They run every morning.",
+          pronunciation: "rʌn",
+          translation: "Họ chạy mỗi sáng.",
+        },
+      ],
+      synonyms: { label: "synonyms", items: ["sprint"] },
+      idioms: {
+        label: "idioms",
+        items: [
+          {
+            idiom: "run out",
+            meaning: "have none left",
+            examples: [
+              {
+                text: "We ran out.",
+                pronunciation: "ran aʊt",
+                translation: "Hết rồi.",
+              },
+            ],
+          },
+        ],
+      },
+      phrasal_verbs: {
+        label: "phrasal verbs",
+        items: [
+          {
+            phrasal_verb: "run into",
+            meaning: "meet unexpectedly",
+            examples: [
+              {
+                text: "I ran into her.",
+                pronunciation: "ran ɪntu",
+                translation: "Tôi gặp cô ấy.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+};
+
 describe("searchHistory", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -101,6 +157,26 @@ describe("searchHistory", () => {
     it("returns empty array when no matches found", async () => {
       const result = await searchHistory("xyz_nomatch_123");
       expect(result).toEqual([]);
+    });
+
+    it.each([
+      ["ran", "verb form"],
+      ["/rʌn/", "pronunciation variant"],
+      ["sprint", "synonym"],
+      ["run out", "idiom"],
+      ["ran aʊt", "idiom pronunciation"],
+      ["Hết rồi", "idiom translation"],
+      ["run into", "phrasal verb"],
+      ["ran ɪntu", "phrasal verb pronunciation"],
+      ["Tôi gặp cô ấy", "phrasal verb translation"],
+    ])("finds dictionary entries by %s (%s)", async (query) => {
+      vi.mocked(getHistory).mockResolvedValueOnce([
+        { id: "complex", timestamp: 400, translation: complexDictionaryEntry },
+      ]);
+
+      const result = await searchHistory(query);
+
+      expect(result.map((entry) => entry.id)).toEqual(["complex"]);
     });
   });
 

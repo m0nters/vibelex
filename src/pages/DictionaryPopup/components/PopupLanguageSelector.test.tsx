@@ -94,7 +94,7 @@ describe("PopupLanguageSelector", () => {
       sourceContainer.querySelectorAll("button"),
     ).find((b) => b.textContent?.includes("(English)"));
 
-    expect(englishOption).toBeDefined();
+    expect(englishOption).toBeInstanceOf(HTMLButtonElement);
     await user.click(englishOption!);
     expect(defaultProps.onChangeSource).toHaveBeenCalledWith("en");
   });
@@ -119,7 +119,7 @@ describe("PopupLanguageSelector", () => {
       targetContainer.querySelectorAll("button"),
     ).find((b) => b.textContent?.includes("(Tiếng Việt)"));
 
-    expect(vietnameseOption).toBeDefined();
+    expect(vietnameseOption).toBeInstanceOf(HTMLButtonElement);
     await user.click(vietnameseOption!);
     expect(defaultProps.onChangeTarget).toHaveBeenCalledWith("vi");
   });

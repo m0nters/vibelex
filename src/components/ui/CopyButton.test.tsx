@@ -50,6 +50,24 @@ describe("CopyButton", () => {
     expect(mockClipboardWrite).toHaveBeenCalledWith("Hello world");
   });
 
+  it("uses the extension clipboard fallback when a runtime id exists", () => {
+    const execCommand = vi.fn().mockReturnValue(true);
+    Object.defineProperty(document, "execCommand", {
+      configurable: true,
+      value: execCommand,
+    });
+    chrome.runtime.id = "test-extension";
+
+    render(<CopyButton text="Extension copy" />);
+    fireEvent.click(screen.getByRole("button"));
+
+    expect(execCommand).toHaveBeenCalledWith("copy");
+    expect(mockClipboardWrite).not.toHaveBeenCalled();
+    expect(document.querySelector("textarea")).not.toBeInTheDocument();
+
+    chrome.runtime.id = undefined;
+  });
+
   // ─── Copied state ────────────────────────────────────────────────────────────
 
   it("shows the 'copied' visual state immediately after a successful copy", async () => {

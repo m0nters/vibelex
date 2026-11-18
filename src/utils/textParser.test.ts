@@ -173,7 +173,6 @@ describe("parseTranslationJSON", () => {
     // AI may use typographic curly quotes \u201c...\u201d inside string values
     const curlyQuotes = `{"source_language_code":"en","translated_language_code":"vi","translation":"She said \u201chello\u201d to him."}`;
     const result = parseTranslationJSON(curlyQuotes) as SentenceTranslation;
-    process.stdout.write(JSON.stringify(result, null, 2) + "\n");
 
     expect(isSentenceTranslation(result)).toBe(true);
     expect(result.translation).toContain("hello");

@@ -1,9 +1,27 @@
 import "@testing-library/jest-dom";
 import { vi } from "vitest";
+import { createChromeMock } from "./chromeMock";
 
 // jsdom does not implement scrollIntoView — stub it globally so components
 // that call element.scrollIntoView() don't throw a TypeError in tests.
 Element.prototype.scrollIntoView = vi.fn();
+
+// jsdom does not implement matchMedia, which is used by the dark-mode hook.
+if (!window.matchMedia) {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    value: vi.fn((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
 
 // ─── react-i18next global mock ─────────────────────────────────────────────
 // Returns the translation key as-is so component tests don't need a real i18n
@@ -19,34 +37,6 @@ vi.mock("react-i18next", () => ({
 
 // ─── Chrome API global mock ────────────────────────────────────────────────
 
-const createStorageMock = () => ({
-  get: vi.fn(),
-  set: vi.fn(),
-  remove: vi.fn(),
-  clear: vi.fn(),
-});
-
-// Setup global Chrome API mock
-vi.stubGlobal("chrome", {
-  storage: {
-    local: createStorageMock(),
-    sync: createStorageMock(),
-    session: createStorageMock(),
-    managed: createStorageMock(),
-    onChanged: {
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-    },
-  },
-  runtime: {
-    sendMessage: vi.fn(),
-    onMessage: {
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-    },
-  },
-  tabs: {
-    query: vi.fn(),
-    sendMessage: vi.fn(),
-  },
-});
+// This is a browser-boundary fixture, not a production implementation. Tests
+// can override individual spies when they need a resolved value or rejection.
+vi.stubGlobal("chrome", createChromeMock());

@@ -91,6 +91,34 @@ describe("DropdownMenu", () => {
     expect(isPanelOpen(container)).toBe(false);
   });
 
+  it("supports arrow navigation and Enter selection", async () => {
+    const user = userEvent.setup();
+    render(<DropdownMenu {...defaultProps} />);
+
+    await user.click(getTrigger());
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    expect(defaultProps.onChange).toHaveBeenCalledWith("fr");
+  });
+
+  it("closes when the user clicks outside and reports open state changes", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const { container } = render(
+      <div>
+        <DropdownMenu {...defaultProps} onOpenChange={onOpenChange} />
+        <button type="button">Outside</button>
+      </div>,
+    );
+
+    await user.click(getTrigger());
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    await user.click(screen.getByRole("button", { name: "Outside" }));
+
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(isPanelOpen(container)).toBe(false);
+  });
+
   // ─── onChange ───────────────────────────────────────────────────────────────
 
   it("calls onChange with the value when an option is clicked", async () => {

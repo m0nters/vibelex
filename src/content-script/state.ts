@@ -85,8 +85,7 @@ export async function getDictionaryButtonText(): Promise<string> {
   try {
     const currentLang =
       (await getCurrentAppLanguage()) as keyof typeof DICTIONARY;
-    const translation = DICTIONARY[currentLang];
-    return translation;
+    return DICTIONARY[currentLang] ?? DICTIONARY.en;
   } catch (error) {
     console.error("Error getting dictionary button text:", error);
     return "dictionary"; // Fallback text

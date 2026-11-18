@@ -69,5 +69,21 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     silent: true,
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html", "json"],
+      // Gemini transport is intentionally excluded: exercising this file
+      // against the real API requires a paid API key. The hook and all local
+      // parsing/rendering behavior remain covered with mocked boundaries.
+      exclude: ["src/services/translationService.ts"],
+      thresholds: {
+        statements: 80,
+        lines: 80,
+        functions: 80,
+        // Branches are currently lower because browser-only lifecycle and
+        // Recharts internals are not deterministic in jsdom.
+        branches: 75,
+      },
+    },
   },
 });
