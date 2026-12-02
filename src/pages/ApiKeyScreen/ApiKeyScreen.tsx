@@ -38,12 +38,6 @@ export function ApiKeyScreen({ onApiKeySubmit }: ApiKeyScreenProps) {
 
     const newApiKey = apiKey.trim();
 
-    if (newApiKey.length !== 39 || !newApiKey.startsWith("AIzaSy")) {
-      setError(true);
-      setTimeout(() => setError(false), 3000);
-      return;
-    }
-
     // Save to chrome storage
     try {
       await chrome.storage.sync.set({

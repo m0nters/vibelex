@@ -32,7 +32,9 @@ export function TranslationRenderer({
   useEffect(() => {
     const loadSourceLang = async () => {
       try {
-        const data = await chrome.storage.sync.get("sourceLangCode");
+        const data = await chrome.storage.sync.get<{ sourceLangCode?: string }>(
+          "sourceLangCode",
+        );
         if (data.sourceLangCode) {
           setSourceLangCodeSetting(data.sourceLangCode);
         }

@@ -1,3 +1,4 @@
+import { CachedScrollRestoration } from "@/components/CachedScrollRestoration";
 import { changeLanguage } from "@/config";
 import {
   ApiKeyScreen,
@@ -6,16 +7,11 @@ import {
   MainScreen,
   StatisticsScreen,
 } from "@/pages";
-import { CachedScrollRestoration } from "@/components/CachedScrollRestoration";
 import { KeepAlive } from "keepalive-for-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  MemoryRouter,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { Toaster } from "sonner";
 
 const MAX_CACHED_VISITS = 20;
 
@@ -46,7 +42,7 @@ function CachedScreens({
               path="/"
               element={
                 apiKey ? (
-                  <MainScreen onDeleteApiKey={onDeleteApiKey} />
+                  <MainScreen apiKey={apiKey} onDeleteApiKey={onDeleteApiKey} />
                 ) : (
                   <ApiKeyScreen onApiKeySubmit={onApiKeySubmit} />
                 )
@@ -76,10 +72,10 @@ function App() {
   useEffect(() => {
     const loadSettings = async () => {
       try {
-        const data = await chrome.storage.sync.get([
-          "appLangCode",
-          "geminiApiKey",
-        ]);
+        const data = await chrome.storage.sync.get<{
+          appLangCode?: string;
+          geminiApiKey?: string;
+        }>(["appLangCode", "geminiApiKey"]);
 
         if (data.appLangCode && data.appLangCode !== i18n.language) {
           changeLanguage(data.appLangCode);
@@ -132,6 +128,20 @@ function App() {
         apiKey={apiKey}
         onApiKeySubmit={handleApiKeySubmit}
         onDeleteApiKey={handleDeleteApiKey}
+      />
+      <Toaster
+        position="bottom-center"
+        richColors
+        closeButton
+        toastOptions={{
+          style: {
+            width: "250px",
+            margin: "0 auto",
+          },
+          classNames: {
+            toast: "toast-slide-up",
+          },
+        }}
       />
     </MemoryRouter>
   );

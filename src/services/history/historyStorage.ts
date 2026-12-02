@@ -39,7 +39,9 @@ export const saveHistoryToStorage = async (entries: HistoryEntry[]) => {
  */
 export const getHistory = async (): Promise<HistoryEntry[]> => {
   try {
-    const result = await chrome.storage.local.get([HISTORY_STORAGE_KEY]);
+    const result = await chrome.storage.local.get<{
+      [HISTORY_STORAGE_KEY]?: HistoryEntry[];
+    }>([HISTORY_STORAGE_KEY]);
     return result[HISTORY_STORAGE_KEY] || [];
   } catch (error) {
     console.error("Failed to retrieve history:", error);

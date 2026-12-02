@@ -27,7 +27,10 @@ export const useGeminiTranslation = () => {
   useEffect(() => {
     const loadSettings = async () => {
       try {
-        const data = await chrome.storage.sync.get([
+        const data = await chrome.storage.sync.get<{
+          translatedLangCode?: string;
+          sourceLangCode?: string;
+        }>([
           "translatedLangCode",
           "sourceLangCode",
         ]);

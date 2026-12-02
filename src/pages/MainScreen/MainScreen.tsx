@@ -19,10 +19,11 @@ import {
 } from "./components";
 
 interface MainScreenProps {
+  apiKey?: string | null;
   onDeleteApiKey: () => void;
 }
 
-export function MainScreen({ onDeleteApiKey }: MainScreenProps) {
+export function MainScreen({ apiKey, onDeleteApiKey }: MainScreenProps) {
   const { i18n } = useTranslation();
   const appLangCode = i18n.language;
 
@@ -41,7 +42,11 @@ export function MainScreen({ onDeleteApiKey }: MainScreenProps) {
   useEffect(() => {
     const loadSettings = async () => {
       try {
-        const data = await chrome.storage.sync.get([
+        const data = await chrome.storage.sync.get<{
+          translatedLangCode?: string;
+          sourceLangCode?: string;
+          extensionEnabled?: boolean;
+        }>([
           "translatedLangCode",
           "sourceLangCode",
           "extensionEnabled",
@@ -150,6 +155,7 @@ export function MainScreen({ onDeleteApiKey }: MainScreenProps) {
       <MainScreenBackground />
 
       <MainScreenHeader
+        apiKey={apiKey}
         extensionEnabled={extensionEnabled}
         onExtensionToggle={handleExtensionToggle}
       />

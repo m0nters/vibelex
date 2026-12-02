@@ -30,5 +30,5 @@
     "types": ["vitest/globals", "vitest/import-meta", "chrome", "node"]
   },
   "include": ["src"],
-  "exclude": ["scripts"]
+  "exclude": ["scripts", "src/**/*.test.ts", "src/**/*.test.tsx"]
 }

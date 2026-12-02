@@ -13,9 +13,10 @@ import { saveTranslation } from "./history";
 /**
  * Gets the API key from Chrome storage
  */
-// @ts-ignore
 const getApiKey = async (): Promise<string> => {
-  const data = await chrome.storage.sync.get(["geminiApiKey"]);
+  const data = await chrome.storage.sync.get<{ geminiApiKey?: string }>([
+    "geminiApiKey",
+  ]);
 
   if (!data.geminiApiKey) {
     throw new AppException({ code: "API_KEY_MISSING" });

@@ -24,7 +24,9 @@ export function ThankYou() {
     // Load saved language from chrome storage to persist language across refreshes
     const loadSavedLanguage = async () => {
       try {
-        const data = await chrome.storage.sync.get(["appLangCode"]);
+        const data = await chrome.storage.sync.get<{ appLangCode?: string }>([
+          "appLangCode",
+        ]);
         if (data.appLangCode && data.appLangCode !== DEFAULT_LANGUAGE_CODE) {
           setSelectedLanguage(data.appLangCode);
           await changeLanguage(data.appLangCode);

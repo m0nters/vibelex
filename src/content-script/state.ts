@@ -72,7 +72,9 @@ export function setLastSelectedText(text: string | null): void {
 /** Read the user's chosen app language from Chrome sync storage. */
 export async function getCurrentAppLanguage(): Promise<string> {
   try {
-    const data = await chrome.storage.sync.get(["appLangCode"]);
+    const data = await chrome.storage.sync.get<{ appLangCode?: string }>([
+      "appLangCode",
+    ]);
     return data.appLangCode || "en";
   } catch (error) {
     console.error("Error getting current app language:", error);
@@ -95,7 +97,9 @@ export async function getDictionaryButtonText(): Promise<string> {
 /** Read the current theme from Chrome local storage, falling back to the OS preference. */
 export async function getTheme(): Promise<"dark" | "light"> {
   try {
-    const data = await chrome.storage.local.get(["theme"]);
+    const data = await chrome.storage.local.get<{
+      theme?: "dark" | "light";
+    }>(["theme"]);
     if (data.theme) return data.theme;
     return window.matchMedia("(prefers-color-scheme: dark)").matches
       ? "dark"
