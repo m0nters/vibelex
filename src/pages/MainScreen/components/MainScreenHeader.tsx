@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+const API_KEY_COPY_TOAST_ID = "api-key-copy";
+
 interface MainScreenHeaderProps {
   apiKey?: string | null;
   extensionEnabled: boolean;
@@ -39,10 +41,14 @@ export function MainScreenHeader({
         await navigator.clipboard.writeText(apiKey);
       }
 
-      toast.success(t("api:apiKeyCopied"));
+      toast.success(t("api:apiKeyCopied"), {
+        id: API_KEY_COPY_TOAST_ID,
+      });
     } catch (error) {
       console.error("Failed to copy API key:", error);
-      toast.error(t("api:apiKeyCopyFailed"));
+      toast.error(t("api:apiKeyCopyFailed"), {
+        id: API_KEY_COPY_TOAST_ID,
+      });
     }
   };
 
