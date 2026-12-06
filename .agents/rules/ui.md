@@ -1,9 +1,3 @@
----
-trigger: always_on
-glob:
-description: UI and dark mode styling rules for the Vibelex project
----
-
 ## UI & Dark Mode Rules
 
 ### Dark Mode Styling Conventions

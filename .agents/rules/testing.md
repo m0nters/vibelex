@@ -1,9 +1,3 @@
----
-trigger: always_on
-glob:
-description: Testing rules for the Vibelex project
----
-
 # Testing Rules
 
 ## Stack
@@ -18,8 +12,10 @@ description: Testing rules for the Vibelex project
 
 ## General Rules
 
-### Don't import Vitest globals — they are auto-injected
-`describe`, `it`, `expect`, `vi`, `beforeEach`, `afterEach`, `beforeAll`, `afterAll` are **globally available** via `globals: true` in `vite.config.ts`.
+### Use Vitest globals consistently
+`describe`, `it`, `expect`, `vi`, `beforeEach`, `afterEach`, `beforeAll`, and `afterAll` are globally available via `globals: true` in `vite.config.ts`.
+
+Prefer the globals for test structure and assertions. Import `vi` when a file uses explicit mock APIs and preserve the existing import style when editing a test file.
 
 ✅ Correct:
 ```ts
@@ -34,8 +30,6 @@ describe("myFunc", () => {
 ```ts
 import { describe, it, expect } from "vitest"; // ← remove this
 ```
-
-The ONLY exception is when you need `vi` for advanced mock control inside a module that doesn't use any other global (`vi.fn()`, `vi.mocked()`, etc.) — but even then, rely on the global `vi` directly.
 
 ### Create a test file for every new piece of logic
 Whenever you create a new:
@@ -90,6 +84,10 @@ vi.mock("./historyStorage", async (importOriginal) => {
   };
 });
 ```
+
+### Browser globals and storage
+
+Tests run in jsdom under the Node 22 baseline recorded in `.nvmrc`. Do not depend on experimental browser globals provided by a particular Node release. If a test uses `localStorage`, `sessionStorage`, or another browser API, provide a deterministic mock in `src/test/setup.ts` when jsdom does not guarantee it.
 
 ### Fake timers — always clean up in `afterEach`
 Never call `vi.useRealTimers()` only at the end of a test body. If an assertion throws, the cleanup never runs and timers will bleed into subsequent tests.

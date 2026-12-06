@@ -22,35 +22,45 @@ describe("ApiKeyScreen", () => {
     chrome.tabs.sendMessage.mockResolvedValue(undefined);
   });
 
-  it("rejects an invalid key without saving or continuing", async () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("submits an API key without format validation", async () => {
     const user = userEvent.setup();
     const onApiKeySubmit = vi.fn();
     renderScreen(onApiKeySubmit);
 
     const input = screen.getByPlaceholderText("api:enterApiKey");
-    await user.type(input, "too-short");
-    await user.click(screen.getByRole("button", { name: "api:saveAndContinue" }));
-
-    expect(screen.getByText("errors:apiKeyInvalid")).toBeInTheDocument();
-    expect(chrome.storage.sync.set).not.toHaveBeenCalled();
-    expect(onApiKeySubmit).not.toHaveBeenCalled();
-  });
-
-  it("trims and saves a valid key, then broadcasts the enabled state", async () => {
-    const user = userEvent.setup();
-    const onApiKeySubmit = vi.fn();
-    renderScreen(onApiKeySubmit);
-
-    const validKey = `  ${"AIzaSy"}${"a".repeat(33)}  `;
-    await user.type(screen.getByPlaceholderText("api:enterApiKey"), validKey);
+    const apiKey = "provider-key-format-that-may-change";
+    await user.type(input, apiKey);
     await user.click(screen.getByRole("button", { name: "api:saveAndContinue" }));
 
     await waitFor(() => {
       expect(chrome.storage.sync.set).toHaveBeenCalledWith({
-        geminiApiKey: validKey.trim(),
+        geminiApiKey: apiKey,
         extensionEnabled: true,
       });
-      expect(onApiKeySubmit).toHaveBeenCalledWith(validKey.trim());
+      expect(onApiKeySubmit).toHaveBeenCalledWith(apiKey);
+    });
+  });
+
+  it("trims the entered API key before saving and submitting", async () => {
+    const user = userEvent.setup();
+    const onApiKeySubmit = vi.fn();
+    renderScreen(onApiKeySubmit);
+
+    const enteredKey = "  provider-key-with-surrounding-whitespace  ";
+    const trimmedKey = enteredKey.trim();
+    await user.type(screen.getByPlaceholderText("api:enterApiKey"), enteredKey);
+    await user.click(screen.getByRole("button", { name: "api:saveAndContinue" }));
+
+    await waitFor(() => {
+      expect(chrome.storage.sync.set).toHaveBeenCalledWith({
+        geminiApiKey: trimmedKey,
+        extensionEnabled: true,
+      });
+      expect(onApiKeySubmit).toHaveBeenCalledWith(trimmedKey);
     });
     expect(chrome.tabs.query).toHaveBeenCalledWith({});
     expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(7, {
@@ -66,16 +76,15 @@ describe("ApiKeyScreen", () => {
     chrome.storage.sync.set.mockRejectedValueOnce(new Error("storage failed"));
     renderScreen(onApiKeySubmit);
 
-    const validKey = `AIzaSy${"b".repeat(33)}`;
-    await user.type(screen.getByPlaceholderText("api:enterApiKey"), validKey);
+    const apiKey = "provider-key-storage-failure";
+    await user.type(screen.getByPlaceholderText("api:enterApiKey"), apiKey);
     await user.click(screen.getByRole("button", { name: "api:saveAndContinue" }));
 
-    await waitFor(() => expect(onApiKeySubmit).toHaveBeenCalledWith(validKey));
+    await waitFor(() => expect(onApiKeySubmit).toHaveBeenCalledWith(apiKey));
     expect(errorSpy).toHaveBeenCalledWith(
       "Failed to save API key to storage:",
       expect.any(Error),
     );
-    errorSpy.mockRestore();
   });
 
   it("changes the application language and shows the saved indicator", async () => {
