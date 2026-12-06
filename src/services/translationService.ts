@@ -6,9 +6,12 @@ import {
   DEFAULT_SOURCE_LANGUAGE_CODE,
   MAX_WORDS_LIMIT_PER_TRANSLATION,
 } from "@/constants";
+import { GoogleGenAI, HarmBlockThreshold, HarmCategory } from "@google/genai";
 import { AppException } from "@/types";
-import { parseTranslationJSON, isSentenceTranslation } from "@/utils";
+import { isSentenceTranslation, parseTranslationJSON } from "@/utils";
 import { saveTranslation } from "./history";
+
+const GEMINI_MODEL = "gemini-3.8-flash";
 
 /**
  * Gets the API key from Chrome storage
@@ -521,66 +524,41 @@ export const translateWithGemini = async (
     sourceLangCode,
   );
 
-  const customSafetySettings = [
+  const safetySettings = [
     {
-      category: "HARM_CATEGORY_HARASSMENT",
-      threshold: "OFF",
+      category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+      threshold: HarmBlockThreshold.OFF,
     },
     {
-      category: "HARM_CATEGORY_HATE_SPEECH",
-      threshold: "OFF",
+      category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+      threshold: HarmBlockThreshold.OFF,
     },
     {
-      category: "HARM_CATEGORY_SEXUALLY_EXPLICIT",
-      threshold: "OFF",
+      category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+      threshold: HarmBlockThreshold.OFF,
     },
     {
-      category: "HARM_CATEGORY_DANGEROUS_CONTENT",
-      threshold: "OFF",
+      category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+      threshold: HarmBlockThreshold.OFF,
     },
   ];
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-goog-api-key": API_KEY,
-      },
-      signal,
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: prompt,
-              },
-            ],
-          },
-        ],
-        safetySettings: customSafetySettings,
-        tools: [
-          {
-            googleSearch: {},
-          },
-        ],
-      }),
+  const ai = new GoogleGenAI({ apiKey: API_KEY });
+  const response = await ai.models.generateContent({
+    model: GEMINI_MODEL,
+    contents: prompt,
+    config: {
+      abortSignal: signal,
+      safetySettings,
+      tools: [
+        {
+          googleSearch: {},
+        },
+      ],
     },
-  );
+  });
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    const errorMessage = `API request failed with status code ${response.status}
-    Reason: ${data?.error?.message || "Undefined"}`;
-    throw new Error(errorMessage);
-  }
-  const translation =
-    data.candidates?.[0]?.content?.parts?.[0]?.text ||
-    "No translation available";
-
-  return translation;
+  return response.text ?? "No translation available";
 };
 
 /* Debug code below, don't delete
