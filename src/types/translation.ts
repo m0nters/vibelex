@@ -89,6 +89,23 @@ export const SentenceTranslationSchema = BaseTranslationSchema.extend({
   translation: z.string(),
 });
 
+// `text` is injected by processTranslation after the API response is parsed.
+// Keep it out of the provider schema so Gemini does not spend output tokens
+// repeating the original input.
+export const SentenceTranslationResponseSchema = BaseTranslationSchema.extend({
+  translation: z.string(),
+});
+
+export const TranslationResponseSchema = z.union([
+  DictionaryEntrySchema,
+  SentenceTranslationResponseSchema,
+]);
+
+const translationResponseJsonSchema = z.toJSONSchema(TranslationResponseSchema);
+delete translationResponseJsonSchema.$schema;
+
+export const TranslationResponseJsonSchema = translationResponseJsonSchema;
+
 // ==================== Inferred Types ====================
 
 export type PronunciationDetail = z.infer<typeof PronunciationDetailSchema>;

@@ -1,4 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from "vitest";
+import { TranslationResponseJsonSchema } from "@/types";
 import { translateWithGemini } from "./translationService";
 
 const { generateContent, GoogleGenAI } = vi.hoisted(() => {
@@ -66,16 +67,18 @@ describe("translateWithGemini", () => {
             threshold: "OFF",
           },
         ],
+        responseMimeType: "application/json",
+        responseJsonSchema: TranslationResponseJsonSchema,
         tools: [{ googleSearch: {} }],
       },
     });
   });
 
-  it("uses the existing fallback when the SDK has no text response", async () => {
+  it("throws when the SDK has no text response", async () => {
     generateContent.mockResolvedValue({ text: undefined });
 
-    await expect(translateWithGemini("Hello", "vi", "en")).resolves.toBe(
-      "No translation available",
+    await expect(translateWithGemini("Hello", "vi", "en")).rejects.toThrow(
+      "Gemini returned an empty translation response",
     );
   });
 
