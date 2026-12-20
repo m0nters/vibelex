@@ -57,7 +57,8 @@ describe("content-script event listeners", () => {
     await Promise.resolve();
     registeredAtModuleLoad =
       vi.mocked(chrome.runtime.onMessage.addListener).mock.calls.length === 1;
-    initializedAtModuleLoad = listeners.isExtensionEnabled.mock.calls.length > 0;
+    initializedAtModuleLoad =
+      listeners.isExtensionEnabled.mock.calls.length > 0;
     messageHandler = vi.mocked(chrome.runtime.onMessage.addListener).mock
       .calls[0][0] as typeof messageHandler;
   });
@@ -89,7 +90,11 @@ describe("content-script event listeners", () => {
     listeners.popup = popup;
     const sendResponse = vi.fn();
 
-    await messageHandler({ type: "EXTENSION_TOGGLE", enabled: false }, {}, sendResponse);
+    await messageHandler(
+      { type: "EXTENSION_TOGGLE", enabled: false },
+      {},
+      sendResponse,
+    );
 
     expect(listeners.setExtensionEnabled).toHaveBeenCalledWith(false);
     expect(listeners.closeDictionaryButton).toHaveBeenCalledOnce();
@@ -121,7 +126,9 @@ describe("content-script event listeners", () => {
       toString: () => "  hello   world  ",
     } as unknown as Selection);
 
-    document.dispatchEvent(new MouseEvent("mouseup", { clientX: 30, clientY: 40 }));
+    document.dispatchEvent(
+      new MouseEvent("mouseup", { clientX: 30, clientY: 40 }),
+    );
     await Promise.resolve();
 
     expect(listeners.setLastSelectedText).toHaveBeenCalledWith("hello world");
@@ -134,7 +141,9 @@ describe("content-script event listeners", () => {
 
     vi.clearAllMocks();
     listeners.isExtensionEnabled.mockResolvedValue(false);
-    document.dispatchEvent(new MouseEvent("mouseup", { clientX: 1, clientY: 2 }));
+    document.dispatchEvent(
+      new MouseEvent("mouseup", { clientX: 1, clientY: 2 }),
+    );
     await Promise.resolve();
     expect(listeners.showDictionaryButton).not.toHaveBeenCalled();
   });

@@ -72,15 +72,21 @@ describe("content-script state", () => {
   });
 
   it("prefers a saved theme and otherwise uses the system preference", async () => {
-    vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({ theme: "dark" });
+    vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({
+      theme: "dark",
+    });
     await expect(getTheme()).resolves.toBe("dark");
 
     vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({});
-    vi.mocked(window.matchMedia).mockReturnValueOnce({ matches: true } as MediaQueryList);
+    vi.mocked(window.matchMedia).mockReturnValueOnce({
+      matches: true,
+    } as MediaQueryList);
     await expect(getTheme()).resolves.toBe("dark");
 
     vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({});
-    vi.mocked(window.matchMedia).mockReturnValueOnce({ matches: false } as MediaQueryList);
+    vi.mocked(window.matchMedia).mockReturnValueOnce({
+      matches: false,
+    } as MediaQueryList);
     await expect(getTheme()).resolves.toBe("light");
   });
 
@@ -88,7 +94,9 @@ describe("content-script state", () => {
     vi.mocked(chrome.storage.local.get).mockRejectedValueOnce(
       new Error("storage unavailable"),
     );
-    vi.mocked(window.matchMedia).mockReturnValueOnce({ matches: true } as MediaQueryList);
+    vi.mocked(window.matchMedia).mockReturnValueOnce({
+      matches: true,
+    } as MediaQueryList);
 
     await expect(getTheme()).resolves.toBe("dark");
   });

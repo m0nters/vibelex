@@ -77,8 +77,8 @@ describe("useDarkMode", () => {
 
       expect(chrome.storage.onChanged.removeListener).toHaveBeenCalledTimes(1);
       // Should remove the same handler that was added
-      const addedHandler = vi.mocked(chrome.storage.onChanged.addListener)
-        .mock.calls[0][0];
+      const addedHandler = vi.mocked(chrome.storage.onChanged.addListener).mock
+        .calls[0][0];
       const removedHandler = vi.mocked(chrome.storage.onChanged.removeListener)
         .mock.calls[0][0];
       expect(addedHandler).toBe(removedHandler);
@@ -140,16 +140,16 @@ describe("useDarkMode", () => {
     it("does not cause infinite write-back when onChanged fires with current value", () => {
       renderHook(() => useDarkMode());
 
-    const handler = vi.mocked(chrome.storage.onChanged.addListener).mock
-      .calls[0]?.[0] as (
-      changes: { [key: string]: chrome.storage.StorageChange },
-      namespace: string,
-    ) => void;
-    expect(handler).toEqual(expect.any(Function));
+      const handler = vi.mocked(chrome.storage.onChanged.addListener).mock
+        .calls[0]?.[0] as (
+        changes: { [key: string]: chrome.storage.StorageChange },
+        namespace: string,
+      ) => void;
+      expect(handler).toEqual(expect.any(Function));
 
-    // Clear only the write spy from the initial effect. Keeping the listener
-    // call history makes this test exercise the real callback.
-    vi.mocked(chrome.storage.local.set).mockClear();
+      // Clear only the write spy from the initial effect. Keeping the listener
+      // call history makes this test exercise the real callback.
+      vi.mocked(chrome.storage.local.set).mockClear();
 
       // Simulate onChanged with "light" (same as current state)
       act(() => {
@@ -162,4 +162,3 @@ describe("useDarkMode", () => {
     });
   });
 });
-

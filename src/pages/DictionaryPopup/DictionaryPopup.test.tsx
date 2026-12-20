@@ -1,4 +1,10 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { AppException } from "@/types";
@@ -23,7 +29,12 @@ vi.mock("../TranslationRenderer", () => ({
 }));
 
 const baseHookState = () => ({
-  result: { text: "", loading: false, translation: undefined, error: undefined },
+  result: {
+    text: "",
+    loading: false,
+    translation: undefined,
+    error: undefined,
+  },
   sourceLangCode: "auto",
   translatedLangCode: "vi",
   translateText: vi.fn(),
@@ -55,7 +66,12 @@ describe("DictionaryPopup", () => {
     vi.useFakeTimers();
     useGeminiTranslation.mockReturnValue({
       ...baseHookState(),
-      result: { text: "hello", loading: true, translation: undefined, error: undefined },
+      result: {
+        text: "hello",
+        loading: true,
+        translation: undefined,
+        error: undefined,
+      },
     });
     render(<DictionaryPopup />);
 
@@ -76,7 +92,10 @@ describe("DictionaryPopup", () => {
         text: "a long sentence",
         loading: false,
         translation: undefined,
-        error: new AppException({ code: "TEXT_TOO_LONG", data: { wordCount: "101" } }),
+        error: new AppException({
+          code: "TEXT_TOO_LONG",
+          data: { wordCount: "101" },
+        }),
       },
       translateText,
     });
@@ -92,7 +111,12 @@ describe("DictionaryPopup", () => {
     const apiKeyError = new AppException({ code: "API_KEY_MISSING" });
     useGeminiTranslation.mockReturnValue({
       ...baseHookState(),
-      result: { text: "hello", loading: false, translation: undefined, error: apiKeyError },
+      result: {
+        text: "hello",
+        loading: false,
+        translation: undefined,
+        error: apiKeyError,
+      },
     });
     const { rerender } = render(<DictionaryPopup />);
     expect(screen.getByText("errors:apiKeyMissing")).toBeInTheDocument();
@@ -103,7 +127,12 @@ describe("DictionaryPopup", () => {
     });
     useGeminiTranslation.mockReturnValue({
       ...baseHookState(),
-      result: { text: "hello", loading: false, translation: undefined, error: generalError },
+      result: {
+        text: "hello",
+        loading: false,
+        translation: undefined,
+        error: generalError,
+      },
     });
     rerender(<DictionaryPopup />);
     expect(screen.getByText("offline")).toBeInTheDocument();
@@ -124,20 +153,31 @@ describe("DictionaryPopup", () => {
     const user = userEvent.setup();
     render(<DictionaryPopup />);
 
-    expect(screen.getByTestId("translation-renderer")).toHaveTextContent("xin chao");
-    fireEvent(window, new MessageEvent("message", {
-      data: { type: "TRANSLATE_TEXT", appLanguage: "vi", text: "hello" },
-    }));
+    expect(screen.getByTestId("translation-renderer")).toHaveTextContent(
+      "xin chao",
+    );
+    fireEvent(
+      window,
+      new MessageEvent("message", {
+        data: { type: "TRANSLATE_TEXT", appLanguage: "vi", text: "hello" },
+      }),
+    );
     await waitFor(() => {
       expect(changeLanguage).toHaveBeenCalledWith("vi");
       expect(translateText).toHaveBeenCalledWith("hello");
     });
-    fireEvent(window, new MessageEvent("message", {
-      data: { type: "LANGUAGE_CHANGED", language: "en" },
-    }));
-    fireEvent(window, new MessageEvent("message", {
-      data: { type: "PARENT_CLOSING_POPUP" },
-    }));
+    fireEvent(
+      window,
+      new MessageEvent("message", {
+        data: { type: "LANGUAGE_CHANGED", language: "en" },
+      }),
+    );
+    fireEvent(
+      window,
+      new MessageEvent("message", {
+        data: { type: "PARENT_CLOSING_POPUP" },
+      }),
+    );
     expect(ttsStop).toHaveBeenCalled();
 
     await user.click(screen.getAllByRole("button")[1]);

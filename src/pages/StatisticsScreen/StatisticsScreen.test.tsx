@@ -7,9 +7,10 @@ import { StatisticsScreen } from "./StatisticsScreen";
 
 const navigate = vi.hoisted(() => vi.fn());
 vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual<typeof import("react-router-dom")>(
-    "react-router-dom",
-  );
+  const actual =
+    await vi.importActual<typeof import("react-router-dom")>(
+      "react-router-dom",
+    );
   return { ...actual, useNavigate: () => navigate };
 });
 
@@ -45,7 +46,9 @@ describe("StatisticsScreen", () => {
       expect(screen.getByText("60.0%")).toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole("button", { name: "statistics:targetLanguages" }));
+    await user.click(
+      screen.getByRole("button", { name: "statistics:targetLanguages" }),
+    );
     expect(screen.getAllByText("languages:vi").length).toBeGreaterThan(0);
     await user.click(screen.getAllByText("languages:vi").at(-1)!);
     expect(navigate).toHaveBeenCalledWith("/history", {
@@ -64,17 +67,27 @@ describe("StatisticsScreen", () => {
     });
     renderScreen();
 
-    await waitFor(() => expect(screen.getByText("statistics:totalTranslations")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        screen.getByText("statistics:totalTranslations"),
+      ).toBeInTheDocument(),
+    );
     expect(screen.getAllByText("0").length).toBe(2);
     expect(screen.queryByText("languages:en")).not.toBeInTheDocument();
   });
 
   it("recovers from a statistics loading error", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.mocked(getLanguageStatistics).mockRejectedValueOnce(new Error("read failed"));
+    vi.mocked(getLanguageStatistics).mockRejectedValueOnce(
+      new Error("read failed"),
+    );
     renderScreen();
 
-    await waitFor(() => expect(screen.getByText("statistics:totalTranslations")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        screen.getByText("statistics:totalTranslations"),
+      ).toBeInTheDocument(),
+    );
     expect(screen.getAllByText("0").length).toBe(2);
     expect(errorSpy).toHaveBeenCalledWith(
       "Failed to load statistics data:",

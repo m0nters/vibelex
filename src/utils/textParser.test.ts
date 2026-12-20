@@ -66,9 +66,7 @@ describe("hasPronunciationVariants", () => {
 
 describe("parseTranslationJSON", () => {
   it("parses a valid dictionary entry returned by Gemini", () => {
-    const result = parseTranslationJSON(
-      JSON.stringify(validDictionaryEntry),
-    );
+    const result = parseTranslationJSON(JSON.stringify(validDictionaryEntry));
 
     expect(isDictionaryEntry(result)).toBe(true);
     expect((result as DictionaryEntry).word).toBe("run");

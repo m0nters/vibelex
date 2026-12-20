@@ -34,7 +34,9 @@ describe("ApiKeyScreen", () => {
     const input = screen.getByPlaceholderText("api:enterApiKey");
     const apiKey = "provider-key-format-that-may-change";
     await user.type(input, apiKey);
-    await user.click(screen.getByRole("button", { name: "api:saveAndContinue" }));
+    await user.click(
+      screen.getByRole("button", { name: "api:saveAndContinue" }),
+    );
 
     await waitFor(() => {
       expect(chrome.storage.sync.set).toHaveBeenCalledWith({
@@ -53,7 +55,9 @@ describe("ApiKeyScreen", () => {
     const enteredKey = "  provider-key-with-surrounding-whitespace  ";
     const trimmedKey = enteredKey.trim();
     await user.type(screen.getByPlaceholderText("api:enterApiKey"), enteredKey);
-    await user.click(screen.getByRole("button", { name: "api:saveAndContinue" }));
+    await user.click(
+      screen.getByRole("button", { name: "api:saveAndContinue" }),
+    );
 
     await waitFor(() => {
       expect(chrome.storage.sync.set).toHaveBeenCalledWith({
@@ -78,7 +82,9 @@ describe("ApiKeyScreen", () => {
 
     const apiKey = "provider-key-storage-failure";
     await user.type(screen.getByPlaceholderText("api:enterApiKey"), apiKey);
-    await user.click(screen.getByRole("button", { name: "api:saveAndContinue" }));
+    await user.click(
+      screen.getByRole("button", { name: "api:saveAndContinue" }),
+    );
 
     await waitFor(() => expect(onApiKeySubmit).toHaveBeenCalledWith(apiKey));
     expect(errorSpy).toHaveBeenCalledWith(
@@ -96,7 +102,9 @@ describe("ApiKeyScreen", () => {
       .find((button) => !button.hasAttribute("tabindex"))!;
     await user.click(dropdown);
     await user.click(
-      screen.getAllByRole("button").find((button) => button.textContent === "Tiếng Việt")!,
+      screen
+        .getAllByRole("button")
+        .find((button) => button.textContent === "Tiếng Việt")!,
     );
 
     await waitFor(() => {

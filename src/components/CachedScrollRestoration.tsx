@@ -14,9 +14,7 @@ type ScrollPosition = {
  * Keeps scroll positions for every cached route visit without requiring
  * individual screens to add scroll handlers or restoration code.
  */
-export function CachedScrollRestoration({
-  children,
-}: PropsWithChildren) {
+export function CachedScrollRestoration({ children }: PropsWithChildren) {
   const containerRef = useRef<HTMLDivElement>(null);
   const positionsRef = useRef(new Map<HTMLElement, ScrollPosition>());
   const { active } = useKeepAliveContext();
@@ -34,7 +32,11 @@ export function CachedScrollRestoration({
       if (element.scrollHeight <= element.clientHeight) return;
 
       const { overflowY } = window.getComputedStyle(element);
-      if (overflowY !== "auto" && overflowY !== "scroll" && overflowY !== "overlay") {
+      if (
+        overflowY !== "auto" &&
+        overflowY !== "scroll" &&
+        overflowY !== "overlay"
+      ) {
         return;
       }
 
@@ -45,7 +47,8 @@ export function CachedScrollRestoration({
     };
 
     container.addEventListener("scroll", rememberPosition, true);
-    return () => container.removeEventListener("scroll", rememberPosition, true);
+    return () =>
+      container.removeEventListener("scroll", rememberPosition, true);
   }, []);
 
   useLayoutEffectOnActive(() => {

@@ -17,9 +17,10 @@ import { HistoryScreen } from "./HistoryScreen";
 
 const navigate = vi.hoisted(() => vi.fn());
 vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual<typeof import("react-router-dom")>(
-    "react-router-dom",
-  );
+  const actual =
+    await vi.importActual<typeof import("react-router-dom")>(
+      "react-router-dom",
+    );
   return { ...actual, useNavigate: () => navigate };
 });
 
@@ -69,7 +70,7 @@ const entries: HistoryEntry[] = [
 ];
 
 const location = (state: unknown = null, key = "history") =>
-  ({ key, state } as any);
+  ({ key, state }) as any;
 
 const renderScreen = (state?: unknown) =>
   render(
@@ -85,7 +86,11 @@ describe("HistoryScreen", () => {
     vi.mocked(searchHistory).mockResolvedValue(entries);
     vi.mocked(getHistoryEntryStatistics).mockImplementation((items) =>
       items.length
-        ? { historyEntryCount: items.length, historySize: "1.00", historySizeUnit: "KB" }
+        ? {
+            historyEntryCount: items.length,
+            historySize: "1.00",
+            historySizeUnit: "KB",
+          }
         : null,
     );
     vi.mocked(getDisplayText).mockImplementation((entry: HistoryEntry) => ({
@@ -122,7 +127,9 @@ describe("HistoryScreen", () => {
     await waitFor(() => expect(screen.getByText("alpha")).toBeInTheDocument());
 
     await user.click(screen.getAllByTitle("history:searchBySourceLanguage")[0]);
-    await waitFor(() => expect(searchHistory).toHaveBeenLastCalledWith("source:en"));
+    await waitFor(() =>
+      expect(searchHistory).toHaveBeenLastCalledWith("source:en"),
+    );
     await user.click(screen.getAllByTitle("history:searchBySourceLanguage")[0]);
     expect(searchHistory).toHaveBeenLastCalledWith("source:en");
   }, 15_000);
@@ -147,9 +154,13 @@ describe("HistoryScreen", () => {
           Boolean(button.querySelector("svg.lucide-trash-2")),
       )!;
     await user.click(deleteButton);
-    await user.click(screen.getByRole("button", { name: "history:deleteSelected" }));
+    await user.click(
+      screen.getByRole("button", { name: "history:deleteSelected" }),
+    );
 
-    await waitFor(() => expect(removeHistoryEntries).toHaveBeenCalledWith(["two", "three"]));
+    await waitFor(() =>
+      expect(removeHistoryEntries).toHaveBeenCalledWith(["two", "three"]),
+    );
     expect(screen.queryByText("beta")).not.toBeInTheDocument();
     expect(screen.getByText("alpha")).toBeInTheDocument();
   }, 15_000);
@@ -161,12 +172,16 @@ describe("HistoryScreen", () => {
       searchQueryForStatistics: "target:vi",
     });
 
-    await waitFor(() => expect(searchHistory).toHaveBeenCalledWith("target:vi"));
+    await waitFor(() =>
+      expect(searchHistory).toHaveBeenCalledWith("target:vi"),
+    );
     expect(screen.getByDisplayValue("target:vi")).toBeInTheDocument();
 
     renderScreen();
     await waitFor(() => expect(screen.getByText("alpha")).toBeInTheDocument());
     await user.click(screen.getByTitle("statistics:statistics"));
-    expect(navigate.mock.calls.some(([path]) => path === "/statistics")).toBe(true);
+    expect(navigate.mock.calls.some(([path]) => path === "/statistics")).toBe(
+      true,
+    );
   }, 15_000);
 });

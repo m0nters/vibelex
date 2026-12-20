@@ -9,9 +9,7 @@ interface HistoryDetailScreenProps {
   location: Location;
 }
 
-export function HistoryDetailScreen({
-  location,
-}: HistoryDetailScreenProps) {
+export function HistoryDetailScreen({ location }: HistoryDetailScreenProps) {
   const navigate = useNavigate();
   const entry = location.state?.entry as HistoryEntry;
   const contentRef = useRef<HTMLDivElement>(null); // for html-to-image

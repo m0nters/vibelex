@@ -31,14 +31,22 @@ describe("PopupTopBar", () => {
 
   it("does not show loading time when finalLoadingTime is null", () => {
     render(
-      <PopupTopBar {...defaultProps} isLoading={false} finalLoadingTime={null} />,
+      <PopupTopBar
+        {...defaultProps}
+        isLoading={false}
+        finalLoadingTime={null}
+      />,
     );
     expect(screen.queryByText(/popup:thoughtFor/)).not.toBeInTheDocument();
   });
 
   it("shows loading time when loading completes", () => {
     render(
-      <PopupTopBar {...defaultProps} isLoading={false} finalLoadingTime={2.5} />,
+      <PopupTopBar
+        {...defaultProps}
+        isLoading={false}
+        finalLoadingTime={2.5}
+      />,
     );
     expect(screen.getByText(/popup:thoughtFor/)).toBeInTheDocument();
   });
@@ -60,7 +68,9 @@ describe("PopupTopBar", () => {
 
   it("renders the dark mode toggle button with an id", () => {
     render(<PopupTopBar {...defaultProps} />);
-    expect(document.getElementById("popup-dark-mode-toggle")).toBeInTheDocument();
+    expect(
+      document.getElementById("popup-dark-mode-toggle"),
+    ).toBeInTheDocument();
   });
 
   it("calls onToggleDarkMode when the toggle button is clicked", async () => {

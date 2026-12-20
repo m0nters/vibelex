@@ -34,7 +34,9 @@ describe("CachedScrollRestoration", () => {
       callback(0);
       return 1;
     });
-    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => undefined);
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(
+      () => undefined,
+    );
   });
 
   afterEach(() => {
@@ -44,10 +46,7 @@ describe("CachedScrollRestoration", () => {
   function renderScrollable() {
     const view = render(
       <CachedScrollRestoration>
-        <div
-          data-testid="scrollable"
-          style={{ overflowY: "auto" }}
-        />
+        <div data-testid="scrollable" style={{ overflowY: "auto" }} />
       </CachedScrollRestoration>,
     );
     const element = view.getByTestId("scrollable");

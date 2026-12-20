@@ -46,11 +46,7 @@ export function MainScreen({ apiKey, onDeleteApiKey }: MainScreenProps) {
           translatedLangCode?: string;
           sourceLangCode?: string;
           extensionEnabled?: boolean;
-        }>([
-          "translatedLangCode",
-          "sourceLangCode",
-          "extensionEnabled",
-        ]);
+        }>(["translatedLangCode", "sourceLangCode", "extensionEnabled"]);
 
         if (
           data.translatedLangCode &&

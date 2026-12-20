@@ -1,5 +1,8 @@
 describe("background installation handler", () => {
-  let onInstalled: (details: { reason: string; previousVersion?: string }) => void;
+  let onInstalled: (details: {
+    reason: string;
+    previousVersion?: string;
+  }) => void;
   let installReason: string;
   let updateReason: string;
 

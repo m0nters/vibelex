@@ -30,10 +30,7 @@ export const useGeminiTranslation = () => {
         const data = await chrome.storage.sync.get<{
           translatedLangCode?: string;
           sourceLangCode?: string;
-        }>([
-          "translatedLangCode",
-          "sourceLangCode",
-        ]);
+        }>(["translatedLangCode", "sourceLangCode"]);
 
         if (data.translatedLangCode) {
           setTranslatedLangCode(data.translatedLangCode);
@@ -150,10 +147,7 @@ export const useGeminiTranslation = () => {
       try {
         await chrome.storage.sync.set({ translatedLangCode: code });
       } catch (error) {
-        console.error(
-          "Failed to save translated language to storage:",
-          error,
-        );
+        console.error("Failed to save translated language to storage:", error);
       }
       if (currentTextRef.current) {
         translateText(currentTextRef.current);

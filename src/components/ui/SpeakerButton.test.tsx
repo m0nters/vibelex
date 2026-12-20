@@ -73,9 +73,7 @@ describe("SpeakerButton", () => {
   });
 
   it("stops speech when unmounted", () => {
-    const { unmount } = render(
-      <SpeakerButton word="hello" ttsCode="en-US" />,
-    );
+    const { unmount } = render(<SpeakerButton word="hello" ttsCode="en-US" />);
 
     unmount();
     expect(ttsService.stop).toHaveBeenCalledOnce();

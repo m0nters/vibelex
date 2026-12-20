@@ -84,8 +84,12 @@ describe("history screen components", () => {
     await user.click(screen.getByRole("button", { name: /common:alphabet/ }));
     expect(onSortChange).toHaveBeenLastCalledWith("alphabet_asc");
 
-    render(<HistoryFilters sortBy="alphabet_asc" onSortChange={onSortChange} />);
-    await user.click(screen.getAllByRole("button", { name: /common:alphabet/ }).at(-1)!);
+    render(
+      <HistoryFilters sortBy="alphabet_asc" onSortChange={onSortChange} />,
+    );
+    await user.click(
+      screen.getAllByRole("button", { name: /common:alphabet/ }).at(-1)!,
+    );
     expect(onSortChange).toHaveBeenLastCalledWith("alphabet_desc");
   });
 
@@ -103,9 +107,7 @@ describe("history screen components", () => {
         />
       );
     }
-    renderInRouter(
-      <SearchHarness />,
-    );
+    renderInRouter(<SearchHarness />);
 
     const input = screen.getByDisplayValue("alpha");
     await user.clear(input);
@@ -114,7 +116,9 @@ describe("history screen components", () => {
     expect(screen.getByDisplayValue("")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "history:clearAll" }));
-    await user.click(screen.getAllByRole("button", { name: "history:clearAll" }).at(-1)!);
+    await user.click(
+      screen.getAllByRole("button", { name: "history:clearAll" }).at(-1)!,
+    );
     await waitFor(() => expect(clearHistory).toHaveBeenCalledTimes(1));
     expect(onCleared).toHaveBeenCalledTimes(1);
   });
@@ -159,8 +163,12 @@ describe("history screen components", () => {
     );
 
     await user.click(screen.getAllByRole("button")[1]);
-    await user.click(screen.getByRole("button", { name: "history:deleteSelected" }));
-    await waitFor(() => expect(removeHistoryEntries).toHaveBeenCalledWith(["one", "two"]));
+    await user.click(
+      screen.getByRole("button", { name: "history:deleteSelected" }),
+    );
+    await waitFor(() =>
+      expect(removeHistoryEntries).toHaveBeenCalledWith(["one", "two"]),
+    );
     expect(onDeleted).toHaveBeenCalledWith(["one", "two"]);
 
     onDeleted.mockClear();
@@ -231,11 +239,15 @@ describe("history screen components", () => {
       onLanguageBadgeClick: vi.fn(),
       customNavigate: vi.fn(),
     };
-    const { rerender } = render(<HistoryList {...commonProps} searchQuery="" />);
+    const { rerender } = render(
+      <HistoryList {...commonProps} searchQuery="" />,
+    );
     expect(screen.getByText("common:loading")).toBeInTheDocument();
     rerender(<HistoryList {...commonProps} isLoading={false} searchQuery="" />);
     expect(screen.getByText("history:emptyHistory")).toBeInTheDocument();
-    rerender(<HistoryList {...commonProps} isLoading={false} searchQuery="term" />);
+    rerender(
+      <HistoryList {...commonProps} isLoading={false} searchQuery="term" />,
+    );
     expect(screen.getByText("history:noSearchResults")).toBeInTheDocument();
   });
 });

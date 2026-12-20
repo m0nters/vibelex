@@ -35,8 +35,12 @@ describe("MainScreen", () => {
     renderScreen();
 
     await waitFor(() => {
-      expect(screen.getByText("mainScreen:extensionDisabled")).toBeInTheDocument();
-      expect(screen.getByText("errors:privilegePageDescription")).toBeInTheDocument();
+      expect(
+        screen.getByText("mainScreen:extensionDisabled"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("errors:privilegePageDescription"),
+      ).toBeInTheDocument();
     });
 
     expect(chrome.storage.sync.get).toHaveBeenCalledWith([
@@ -58,7 +62,9 @@ describe("MainScreen", () => {
     await user.click(toggle);
 
     await waitFor(() =>
-      expect(chrome.storage.sync.set).toHaveBeenCalledWith({ extensionEnabled: true }),
+      expect(chrome.storage.sync.set).toHaveBeenCalledWith({
+        extensionEnabled: true,
+      }),
     );
     expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(9, {
       type: "EXTENSION_TOGGLE",
@@ -71,12 +77,16 @@ describe("MainScreen", () => {
     const onDeleteApiKey = vi.fn();
     renderScreen(onDeleteApiKey);
 
-    const appLanguageTrigger = (await screen.findAllByRole("button", {
-      name: "English",
-    })).find((button) => !button.hasAttribute("tabindex"))!;
+    const appLanguageTrigger = (
+      await screen.findAllByRole("button", {
+        name: "English",
+      })
+    ).find((button) => !button.hasAttribute("tabindex"))!;
     await user.click(appLanguageTrigger);
     await user.click(
-      screen.getAllByRole("button").find((button) => button.textContent === "Tiếng Việt")!,
+      screen
+        .getAllByRole("button")
+        .find((button) => button.textContent === "Tiếng Việt")!,
     );
 
     await waitFor(() => expect(changeLanguage).toHaveBeenCalledWith("vi"));

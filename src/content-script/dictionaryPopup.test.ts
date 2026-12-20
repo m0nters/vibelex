@@ -64,7 +64,9 @@ describe("dictionary popup", () => {
 
     await showDictionaryPopup("hello", 20, 30);
 
-    const popup = document.getElementById("dictionary-popup") as HTMLIFrameElement;
+    const popup = document.getElementById(
+      "dictionary-popup",
+    ) as HTMLIFrameElement;
     expect(popup).toBeInTheDocument();
     expect(popup.src).toBe("chrome-extension://test/dictionary-popup.html");
     expect(popup.style.width).toBe("300px");

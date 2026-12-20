@@ -4,10 +4,7 @@ import {
   updateDictionaryButton,
   closeDictionaryButton,
 } from "./dictionaryButton";
-import {
-  getDictionaryButton,
-  setDictionaryButton,
-} from "./state";
+import { getDictionaryButton, setDictionaryButton } from "./state";
 import { showDictionaryPopup } from "./dictionaryPopup";
 
 vi.mock("./dictionaryPopup", () => ({

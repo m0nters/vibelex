@@ -60,9 +60,7 @@ describe("PopupLanguageSelector", () => {
   });
 
   it("displays the selected source language label in the first trigger", () => {
-    render(
-      <PopupLanguageSelector {...defaultProps} sourceLangCode="auto" />,
-    );
+    render(<PopupLanguageSelector {...defaultProps} sourceLangCode="auto" />);
 
     // The "auto" option uses t("mainScreen:autoDetect") → "mainScreen:autoDetect"
     const triggers = screen

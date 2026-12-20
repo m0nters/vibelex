@@ -6,9 +6,9 @@ import {
   DEFAULT_SOURCE_LANGUAGE_CODE,
   MAX_WORDS_LIMIT_PER_TRANSLATION,
 } from "@/constants";
-import { GoogleGenAI, HarmBlockThreshold, HarmCategory } from "@google/genai";
 import { AppException, TranslationResponseJsonSchema } from "@/types";
 import { isSentenceTranslation, parseTranslationJSON } from "@/utils";
+import { GoogleGenAI, HarmBlockThreshold, HarmCategory } from "@google/genai";
 import { saveTranslation } from "./history";
 
 const GEMINI_MODEL = "gemini-3.8-flash";

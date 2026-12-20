@@ -8,9 +8,10 @@ import { HistoryDetailScreen } from "./HistoryDetailScreen";
 
 const navigate = vi.hoisted(() => vi.fn());
 vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual<typeof import("react-router-dom")>(
-    "react-router-dom",
-  );
+  const actual =
+    await vi.importActual<typeof import("react-router-dom")>(
+      "react-router-dom",
+    );
   return { ...actual, useNavigate: () => navigate };
 });
 vi.mock("html-to-image", () => ({ toPng: vi.fn() }));
@@ -58,10 +59,12 @@ describe("HistoryDetailScreen", () => {
     expect(screen.getByText("Xin chào")).toBeInTheDocument();
 
     await user.click(screen.getByTitle("history:downloadAsPng"));
-    await waitFor(() => expect(toPng).toHaveBeenCalledWith(expect.any(HTMLElement), {
-      quality: 1,
-      pixelRatio: 3,
-    }));
+    await waitFor(() =>
+      expect(toPng).toHaveBeenCalledWith(expect.any(HTMLElement), {
+        quality: 1,
+        pixelRatio: 3,
+      }),
+    );
     expect(HTMLAnchorElement.prototype.click).toHaveBeenCalled();
   });
 

@@ -95,7 +95,9 @@ describe("TranslationRenderer", () => {
     expect(screen.getByText("run out")).toBeInTheDocument();
     expect(screen.getByText("phrasal verbs")).toBeInTheDocument();
     expect(screen.getByText("run into")).toBeInTheDocument();
-    await waitFor(() => expect(chrome.storage.sync.get).toHaveBeenCalledWith("sourceLangCode"));
+    await waitFor(() =>
+      expect(chrome.storage.sync.get).toHaveBeenCalledWith("sourceLangCode"),
+    );
   });
 
   it("renders pronunciation variants and keeps unknown variant styling usable", () => {
@@ -190,10 +192,7 @@ describe("TranslationRenderer", () => {
       translated_tts_language_code: undefined,
     };
     render(
-      <TranslationRenderer
-        translation={withoutAudio}
-        isHistoryDetailView
-      />,
+      <TranslationRenderer translation={withoutAudio} isHistoryDetailView />,
     );
 
     expect(screen.queryByTitle("common:speak")).not.toBeInTheDocument();
@@ -203,9 +202,9 @@ describe("TranslationRenderer", () => {
     expect(collapsibleButtons).toHaveLength(2);
 
     await userEvent.click(collapsibleButtons[0]);
-    expect(collapsibleButtons[0].nextElementSibling?.firstElementChild).toHaveClass(
-      "line-clamp-1",
-    );
+    expect(
+      collapsibleButtons[0].nextElementSibling?.firstElementChild,
+    ).toHaveClass("line-clamp-1");
     await waitFor(() =>
       expect(chrome.storage.sync.get).toHaveBeenCalledWith("sourceLangCode"),
     );
