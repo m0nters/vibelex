@@ -1,10 +1,9 @@
 import { changeLanguage } from "@/config";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ApiKeyBackground,
   ApiKeyForm,
-  ApiKeyGuide,
   ApiKeyHeader,
   ApiKeyHistoryButton,
   ApiKeySettings,
@@ -18,6 +17,7 @@ export function ApiKeyScreen({ onApiKeySubmit }: ApiKeyScreenProps) {
   const { i18n } = useTranslation();
   const appLangCode = i18n.language;
 
+  const screenRef = useRef<HTMLDivElement>(null);
   const [apiKey, setApiKey] = useState("");
   const [error, setError] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -70,13 +70,17 @@ export function ApiKeyScreen({ onApiKeySubmit }: ApiKeyScreenProps) {
   };
 
   return (
-    <div className="animate-slide-in-right h-full w-full overflow-x-hidden overflow-y-auto bg-linear-to-br from-indigo-50 to-purple-50 transition-colors duration-300 select-none dark:from-gray-900 dark:to-slate-900 dark:text-slate-300">
+    <div
+      ref={screenRef}
+      className="animate-slide-in-right h-full w-full overflow-x-hidden overflow-y-auto bg-linear-to-br from-indigo-50 to-purple-50 transition-colors duration-300 select-none motion-safe:scroll-smooth dark:from-gray-900 dark:to-slate-900 dark:text-slate-300"
+    >
       <ApiKeyBackground />
 
       <div className="relative z-10 p-6">
         <ApiKeyHeader />
 
         <ApiKeyForm
+          scrollContainerRef={screenRef}
           apiKey={apiKey}
           error={error}
           onApiKeyChange={handleApiKeyChange}
@@ -90,8 +94,6 @@ export function ApiKeyScreen({ onApiKeySubmit }: ApiKeyScreenProps) {
         />
 
         <ApiKeyHistoryButton />
-
-        <ApiKeyGuide />
       </div>
     </div>
   );

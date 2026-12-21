@@ -26,6 +26,79 @@ describe("ApiKeyScreen", () => {
     vi.restoreAllMocks();
   });
 
+  it("reveals and scrolls to the guide without submitting or clearing the key", async () => {
+    const user = userEvent.setup();
+    const onApiKeySubmit = vi.fn();
+    renderScreen(onApiKeySubmit);
+
+    const input = screen.getByLabelText("api:geminiApiKey");
+    const toggle = screen.getByRole("button", { name: "api:seeGuide" });
+    const guide = document.getElementById(
+      toggle.getAttribute("aria-controls")!,
+    );
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(guide).toHaveAttribute("inert");
+    expect(
+      screen.queryByRole("heading", { name: "api:howToGetApiKey" }),
+    ).not.toBeInTheDocument();
+
+    await user.type(input, "draft-key");
+    await user.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(guide).not.toHaveAttribute("inert");
+    expect(guide).toContainElement(
+      screen.getByRole("heading", { name: "api:howToGetApiKey" }),
+    );
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith(
+      expect.objectContaining({ block: "nearest" }),
+    );
+
+    await user.click(screen.getByRole("button", { name: "api:hideGuide" }));
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(guide).toHaveAttribute("inert");
+    expect(guide).toHaveAttribute("aria-hidden", "true");
+    expect(input).toHaveValue("draft-key");
+    expect(chrome.storage.sync.set).not.toHaveBeenCalled();
+    expect(onApiKeySubmit).not.toHaveBeenCalled();
+  });
+
+  it("keeps the guide open on outside clicks and Escape until the toggle is activated", async () => {
+    const user = userEvent.setup();
+    renderScreen();
+
+    const toggle = screen.getByRole("button", { name: "api:seeGuide" });
+    toggle.focus();
+    await user.keyboard("{Enter}");
+    await user.click(screen.getByText("api:apiKeyStep1"));
+
+    const input = screen.getByLabelText("api:geminiApiKey");
+    await user.type(input, "draft-key");
+    await user.keyboard("{Escape}");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(input).toHaveFocus();
+
+    await user.click(screen.getByText("mainScreen:appLanguage"));
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await user.click(screen.getByRole("button", { name: "api:hideGuide" }));
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("restores the popup scroll position captured before each expansion", async () => {
+    const user = userEvent.setup();
+    const { container } = renderScreen();
+    const popup = container.firstElementChild!;
+    const toggle = screen.getByRole("button", { name: "api:seeGuide" });
+
+    for (const originalTop of [47, 0]) {
+      popup.scrollTop = originalTop;
+      await user.click(toggle);
+      popup.scrollTop = 135;
+      await user.click(toggle);
+      expect(popup.scrollTop).toBe(originalTop);
+    }
+  });
+
   it("submits an API key without format validation", async () => {
     const user = userEvent.setup();
     const onApiKeySubmit = vi.fn();
