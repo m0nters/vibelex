@@ -474,11 +474,7 @@ export const translateWithGemini = async (
       safetySettings,
       responseMimeType: "application/json",
       responseJsonSchema: TranslationResponseJsonSchema,
-      tools: [
-        {
-          googleSearch: {},
-        },
-      ],
+      tools: [{ googleSearch: {} }],
     },
   });
 

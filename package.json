@@ -9,7 +9,7 @@
   "scripts": {
     "build": "cross-env NODE_OPTIONS=--no-warnings npm run test-procedure && npm run build:fast",
     "build:fast": "tsc -b && npm run lint && vite build && node build-postprocess.mjs",
-    "lint": "prettier --write ./src",
+    "lint": "pretty-quick --branch HEAD --pattern \"src/**/*\"",
     "preview": "vite preview",
     "i18n:check": "i18n-check -l public/locales -s en -f i18next -u src/",
     "test": "vitest",
@@ -66,6 +66,7 @@
     "jsdom": "^27.0.1",
     "prettier": "^3.8.3",
     "prettier-plugin-tailwindcss": "^0.8.0",
+    "pretty-quick": "^4.2.2",
     "tsx": "^4.20.5",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.39.1",
