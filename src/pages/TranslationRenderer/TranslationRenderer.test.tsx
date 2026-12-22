@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { chromeMock } from "@/test/chromeMock";
 import type {
   DictionaryEntry,
   ParsedTranslation,
@@ -78,7 +79,7 @@ const sentenceTranslation: SentenceTranslation = {
 
 describe("TranslationRenderer", () => {
   beforeEach(() => {
-    chrome.storage.sync.get.mockResolvedValue({ sourceLangCode: "auto" });
+    chromeMock.storage.sync.get.mockResolvedValue({ sourceLangCode: "auto" });
   });
 
   it("renders dictionary fields including verb forms and nested meaning fields", async () => {
@@ -146,14 +147,16 @@ describe("TranslationRenderer", () => {
   });
 
   it("falls back to readable JSON for an unrecognized translation shape", () => {
-    const unknown = { unexpected: "value" } as ParsedTranslation;
-    render(<TranslationRenderer translation={unknown} />);
+    const malformed: unknown = { unexpected: "value" };
+    render(
+      <TranslationRenderer translation={malformed as ParsedTranslation} />,
+    );
     expect(screen.getByText(/unexpected/)).toBeInTheDocument();
     expect(screen.getByText(/value/)).toBeInTheDocument();
   });
 
   it("renders dictionary entries without optional fields and respects an explicit source language", async () => {
-    chrome.storage.sync.get.mockResolvedValue({ sourceLangCode: "en" });
+    chromeMock.storage.sync.get.mockResolvedValue({ sourceLangCode: "en" });
     const minimalEntry: DictionaryEntry = {
       source_language_code: "en",
       translated_language_code: "vi",

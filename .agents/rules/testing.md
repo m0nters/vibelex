@@ -2,11 +2,16 @@
 
 ## Stack
 
-- **Runner**: Vitest — configured in `vite.config.ts`
-- **DOM environment**: `jsdom`
-- **Component testing**: `@testing-library/react`
-- **Assertions**: `@testing-library/jest-dom` (loaded in `src/test/setup.ts`)
-- **Chrome API mock**: A global `chrome` object is stubbed in `src/test/setup.ts` using `vi.stubGlobal`. Do **not** install or use `vitest-chrome` — it is a CommonJS library incompatible with Vitest 4.
+- Vitest runs in jsdom with the configuration in `vite.config.ts`.
+- Component tests use `@testing-library/react`. The shared setup in `src/test/setup.ts` loads `@testing-library/jest-dom/vitest` and installs the Chrome fixture.
+
+## TypeScript and validation
+
+The root `tsconfig.json` references `tsconfig.app.json`, `tsconfig.node.json`, and `tsconfig.test.json`. VS Code uses the test project for `src/**/*.test.ts`, `src/**/*.test.tsx`, and `src/test/`. It inherits strict checking, JSX, and the `@/` alias from the app project. Its `"exclude": []` clears the inherited test exclusions. Keep Vitest globals in the test project.
+
+- Run a focused file while iterating, for example `npm run test:run -- src/content-script/state.test.ts`.
+- Run `npm run typecheck:test` to check test types and `npm run test:verbose` to execute the full suite. Use `npx tsc -b` to type-check all three projects together.
+- `npm run build` runs Vitest, then delegates to `npm run build:fast`. The build's TypeScript step checks only the app and Node projects. Run the test type-check separately when changing tests or fixtures.
 
 ---
 
@@ -48,29 +53,40 @@ Test files live alongside the source file they test.
 ## Mocking Rules
 
 ### Chrome API mocking
-The global `chrome` object is pre-mocked in `src/test/setup.ts` using `vi.stubGlobal`. Every test file gets it automatically.
+`src/test/setup.ts` calls `vi.stubGlobal("chrome", chromeMock)`. Application code uses global `chrome`. In tests, import the same instance from `@/test/chromeMock` and configure its spies directly. Assertions can use either reference.
 
-- Use `vi.clearAllMocks()` in `beforeEach` to reset call history between tests.
-- Because Chrome API functions (e.g. `chrome.storage.local.get`) have multiple overloads, TS cannot infer which one `vi.mocked()` targets. Always cast to `any` inside `vi.mocked()`:
-
-```ts
-// ✅ Correct
-vi.mocked(chrome.storage.local.get as any).mockResolvedValueOnce({});
-
-// ❌ Wrong — TS error on overloaded function
-vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({});
-```
-
-- The `chrome.storage.sync.get` mock must handle **both** the callback style (used in `useEffect`) and the Promise style (used in async functions). Use `mockImplementation` with an arity check:
+Do not cast Chrome methods to `any` or wrap them in `vi.mocked()` to set responses. The global Chrome types describe the browser API. For overloaded methods, TypeScript can infer the callback signature returning `void` even when the code awaits a Promise. The fixture exposes the Vitest methods directly.
 
 ```ts
-vi.mocked(chrome.storage.sync.get as any).mockImplementation(
-  (_keys, callback?) => {
-    if (!callback) return Promise.resolve(data);
-    callback(data);
-  },
-);
+import { vi } from "vitest";
+import { chromeMock } from "@/test/chromeMock";
+import { getCurrentAppLanguage } from "@/content-script/state";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+it("reads the saved app language", async () => {
+  chromeMock.storage.sync.get.mockResolvedValueOnce({ appLangCode: "vi" });
+
+  await expect(getCurrentAppLanguage()).resolves.toBe("vi");
+  expect(chromeMock.storage.sync.get).toHaveBeenCalledWith(["appLangCode"]);
+});
 ```
+
+Use `mockRejectedValueOnce(new Error("storage unavailable"))` to simulate a failed read. For code that uses both `get(keys)` and `get(keys, callback)`, support both forms in one implementation. The fixture infers the parameter types.
+
+```ts
+chromeMock.storage.sync.get.mockImplementation((_keys, callback) => {
+  const data = { sourceLangCode: "en" };
+  if (callback) return callback(data);
+  return Promise.resolve(data);
+});
+```
+
+- Prefer one-shot responses for individual calls. `vi.clearAllMocks()` clears call history but leaves implementations and queued responses in place. Use `.mockReset()` on the affected spy in `afterEach` to clear persistent implementations or unused responses. Set any shared defaults in `beforeEach`.
+- Set mutable fixture values such as `chromeMock.runtime.id = "test-extension"` and restore `chromeMock.runtime.id = undefined` in `afterEach`. The browser's `chrome.runtime.id` is read-only.
+- If an API is missing, extend the fixture in `src/test/chromeMock.ts` with a typed `vi.fn` for the calls under test. Reuse the installed instance. Do not install `vitest-chrome` or replace the global in individual tests.
 
 ### Module mocking with `vi.mock`
 Use `vi.mock` with `importOriginal` to avoid accidentally mocking the entire module:
@@ -158,8 +174,8 @@ vi.mocked(getHistory).mockResolvedValue([...shared]);
 | Tier | Scope | Location | Mocks needed |
 |------|-------|----------|--------------|
 | 1 — Pure unit | Utility functions with no I/O | `src/utils/*.test.ts` | None |
-| 2 — Service | Functions calling Chrome APIs | `src/services/**/*.test.ts` | `chrome.*` via global + `vi.mock` for storage modules |
-| 3 — Hooks | Custom React hooks | `src/hooks/*.test.ts` | Services + Chrome API |
+| 2 — Service | Functions calling Chrome APIs | `src/services/**/*.test.ts` | `chromeMock` and `vi.mock` for storage modules |
+| 3 — Hooks | Custom React hooks | `src/hooks/*.test.ts` | Services and `chromeMock` |
 | 4 — Components | UI rendering & interaction | `src/components/**/*.test.tsx` | Services + hooks via `vi.mock` |
 
 Start at the lowest tier that exercises the logic you want to verify.

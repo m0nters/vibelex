@@ -1,6 +1,6 @@
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 import { vi } from "vitest";
-import { createChromeMock } from "./chromeMock";
+import { chromeMock } from "./chromeMock";
 
 // jsdom does not implement scrollIntoView — stub it globally so components
 // that call element.scrollIntoView() don't throw a TypeError in tests.
@@ -39,4 +39,4 @@ vi.mock("react-i18next", () => ({
 
 // This is a browser-boundary fixture, not a production implementation. Tests
 // can override individual spies when they need a resolved value or rejection.
-vi.stubGlobal("chrome", createChromeMock());
+vi.stubGlobal("chrome", chromeMock);

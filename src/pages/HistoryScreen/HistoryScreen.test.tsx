@@ -5,7 +5,6 @@ import { vi } from "vitest";
 import { useDebounce } from "@/hooks";
 import {
   clearHistory,
-  getDisplayText,
   getHistoryEntryStatistics,
   removeHistoryEntries,
   removeHistoryEntry,
@@ -25,9 +24,9 @@ vi.mock("react-router-dom", async () => {
 });
 
 vi.mock("@/hooks", () => ({ useDebounce: vi.fn() }));
-vi.mock("@/services", () => ({
+vi.mock("@/services", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services")>()),
   clearHistory: vi.fn(),
-  getDisplayText: vi.fn(),
   getHistoryEntryStatistics: vi.fn(),
   removeHistoryEntries: vi.fn(),
   removeHistoryEntry: vi.fn(),
@@ -93,10 +92,6 @@ describe("HistoryScreen", () => {
           }
         : null,
     );
-    vi.mocked(getDisplayText).mockImplementation((entry: HistoryEntry) => ({
-      primaryText: entry.translation.text ?? "",
-      secondaryText: entry.translation.translation,
-    }));
     vi.mocked(clearHistory).mockResolvedValue(undefined);
     vi.mocked(removeHistoryEntries).mockResolvedValue(undefined);
     vi.mocked(removeHistoryEntry).mockResolvedValue(undefined);

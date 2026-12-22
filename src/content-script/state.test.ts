@@ -1,3 +1,4 @@
+import { chromeMock } from "@/test/chromeMock";
 import {
   getCurrentAppLanguage,
   getDictionaryButton,
@@ -42,18 +43,18 @@ describe("content-script state", () => {
   });
 
   it("reads the saved app language and defaults to English", async () => {
-    vi.mocked(chrome.storage.sync.get).mockResolvedValueOnce({
+    chromeMock.storage.sync.get.mockResolvedValueOnce({
       appLangCode: "vi",
     });
     await expect(getCurrentAppLanguage()).resolves.toBe("vi");
 
-    vi.mocked(chrome.storage.sync.get).mockResolvedValueOnce({});
+    chromeMock.storage.sync.get.mockResolvedValueOnce({});
     await expect(getCurrentAppLanguage()).resolves.toBe("en");
   });
 
   it("falls back to English when language storage fails", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.mocked(chrome.storage.sync.get).mockRejectedValueOnce(
+    chromeMock.storage.sync.get.mockRejectedValueOnce(
       new Error("storage unavailable"),
     );
 
@@ -63,7 +64,7 @@ describe("content-script state", () => {
   });
 
   it("returns the localized dictionary label and handles unknown languages", async () => {
-    vi.mocked(chrome.storage.sync.get)
+    chromeMock.storage.sync.get
       .mockResolvedValueOnce({ appLangCode: "vi" })
       .mockResolvedValueOnce({ appLangCode: "pt" });
 
@@ -72,18 +73,18 @@ describe("content-script state", () => {
   });
 
   it("prefers a saved theme and otherwise uses the system preference", async () => {
-    vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({
+    chromeMock.storage.local.get.mockResolvedValueOnce({
       theme: "dark",
     });
     await expect(getTheme()).resolves.toBe("dark");
 
-    vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({});
+    chromeMock.storage.local.get.mockResolvedValueOnce({});
     vi.mocked(window.matchMedia).mockReturnValueOnce({
       matches: true,
     } as MediaQueryList);
     await expect(getTheme()).resolves.toBe("dark");
 
-    vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({});
+    chromeMock.storage.local.get.mockResolvedValueOnce({});
     vi.mocked(window.matchMedia).mockReturnValueOnce({
       matches: false,
     } as MediaQueryList);
@@ -91,7 +92,7 @@ describe("content-script state", () => {
   });
 
   it("uses the system preference when theme storage fails", async () => {
-    vi.mocked(chrome.storage.local.get).mockRejectedValueOnce(
+    chromeMock.storage.local.get.mockRejectedValueOnce(
       new Error("storage unavailable"),
     );
     vi.mocked(window.matchMedia).mockReturnValueOnce({
@@ -102,7 +103,7 @@ describe("content-script state", () => {
   });
 
   it("treats only an explicit false value as disabled", async () => {
-    vi.mocked(chrome.storage.sync.get)
+    chromeMock.storage.sync.get
       .mockResolvedValueOnce({ extensionEnabled: false })
       .mockResolvedValueOnce({ extensionEnabled: true })
       .mockResolvedValueOnce({});
@@ -113,7 +114,7 @@ describe("content-script state", () => {
   });
 
   it("defaults to enabled when extension state storage fails", async () => {
-    vi.mocked(chrome.storage.sync.get).mockRejectedValueOnce(
+    chromeMock.storage.sync.get.mockRejectedValueOnce(
       new Error("storage unavailable"),
     );
 

@@ -19,7 +19,8 @@ These instructions apply to the whole repository. Read them before making a chan
 
 ## Required validation
 
-- Run `npm run build` for a production-facing change. The build runs TypeScript, the i18n check, the full Vitest suite, the Vite production build, and manifest post-processing.
+- Run `npm run build` for a production-facing change. It runs the i18n check and full Vitest suite, then `npm run build:fast` type-checks the app and Node projects, runs lint, builds with Vite, and post-processes the manifest.
+- Run `npm run typecheck:test` when adding or changing tests, fixtures, or test setup. The production build skips test type-checking. Use `npx tsc -b` to check all three TypeScript projects together.
 - Run the smallest relevant test file while iterating, then run `npm run test:verbose` before finishing.
 - Run `npm run lint` for source changes that affect TypeScript, React, or Tailwind classes.
 - Report any validation that could not run and the reason.
@@ -33,7 +34,8 @@ These instructions apply to the whole repository. Read them before making a chan
 - `src/content-script/index.ts` is the content-script entry point. It imports `eventListeners.ts` for side-effect registration and coordinates selected text, the dictionary button, and the dictionary iframe.
 - `src/services/translationService.ts` calls Google Gemini, parses the response, and saves successful translations through the history service.
 - `src/services/history/` owns history storage, sorting, searching, display text, and statistics.
-- `src/test/setup.ts` installs the jsdom helpers, i18n mock, and Chrome API mock used by component and hook tests.
+- The root `tsconfig.json` references the app, Node, and test projects. Keep test files and `src/test/` in `tsconfig.test.json` so VS Code can resolve Vitest globals while the app project stays independent.
+- `src/test/setup.ts` installs jsdom helpers, Vitest DOM matchers, the i18n mock, and the shared `chromeMock` as global `chrome`.
 - `vite.config.ts` defines the popup, dictionary popup, thank-you page, content-script, and background entry points. `build-postprocess.mjs` copies generated files and updates hashed manifest paths.
 - `public/manifest.json`, `public/locales/`, and the HTML files under `public/` are source assets. `dist/` is generated output and must not be edited by hand.
 
@@ -41,6 +43,7 @@ These instructions apply to the whole repository. Read them before making a chan
 
 - Preserve existing public behavior unless the task changes it explicitly. Reuse existing services, types, hooks, and components before adding new abstractions.
 - Keep browser boundaries explicit. Use the existing Chrome API helpers and mocks instead of introducing another browser API wrapper or test mock library.
+- In tests, import `{ chromeMock } from "@/test/chromeMock"` to configure Chrome spies and mutable fixture values. Keep application code on global `chrome`. Do not cast Chrome APIs to `any`. See the [Chrome mock examples](.agents/rules/testing.md#chrome-api-mocking).
 - API keys are trimmed and stored without format validation. Do not add a provider-specific key shape check unless the product requirement changes.
 - Keep user-facing translation of service errors in the component layer. Services and hooks should use the existing `AppException` error codes rather than importing i18n.
 - Keep asynchronous Chrome storage and tab operations error-tolerant in the same style as the surrounding code.

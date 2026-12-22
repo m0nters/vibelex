@@ -26,9 +26,8 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
 
-    /* Testing */
-    "types": ["vitest/globals", "vitest/import-meta", "chrome", "node"]
+    "types": ["chrome", "node"]
   },
   "include": ["src"],
-  "exclude": ["scripts", "src/**/*.test.ts", "src/**/*.test.tsx"]
+  "exclude": ["scripts", "src/test", "src/**/*.test.ts", "src/**/*.test.tsx"]
 }

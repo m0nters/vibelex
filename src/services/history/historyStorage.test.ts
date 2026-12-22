@@ -1,5 +1,6 @@
 import type { HistoryEntry, SentenceTranslation } from "@/types";
 import { HISTORY_STORAGE_KEY } from "@/constants";
+import { chromeMock } from "@/test/chromeMock";
 import {
   getHistory,
   saveHistoryToStorage,
@@ -97,8 +98,7 @@ describe("Chrome Storage Operations", () => {
 
   describe("getHistory", () => {
     it("returns an empty array when storage is missing the key", async () => {
-      // Mock chrome.storage.local.get to resolve with empty object
-      vi.mocked(chrome.storage.local.get as any).mockResolvedValueOnce({});
+      chromeMock.storage.local.get.mockResolvedValueOnce({});
 
       const result = await getHistory();
       expect(result).toEqual([]);
@@ -109,7 +109,7 @@ describe("Chrome Storage Operations", () => {
 
     it("returns the stored entries when found", async () => {
       const mockEntries = [makeEntry({ id: "stored", timestamp: 123 })];
-      vi.mocked(chrome.storage.local.get as any).mockResolvedValueOnce({
+      chromeMock.storage.local.get.mockResolvedValueOnce({
         [HISTORY_STORAGE_KEY]: mockEntries,
       });
 
@@ -121,7 +121,7 @@ describe("Chrome Storage Operations", () => {
       const consoleErrorSpy = vi
         .spyOn(console, "error")
         .mockImplementation(() => {});
-      vi.mocked(chrome.storage.local.get as any).mockRejectedValueOnce(
+      chromeMock.storage.local.get.mockRejectedValueOnce(
         new Error("Storage failed"),
       );
 
@@ -154,7 +154,7 @@ describe("Chrome Storage Operations", () => {
       const consoleErrorSpy = vi
         .spyOn(console, "error")
         .mockImplementation(() => {});
-      vi.mocked(chrome.storage.local.set as any).mockRejectedValueOnce(
+      chromeMock.storage.local.set.mockRejectedValueOnce(
         new Error("Storage failed"),
       );
 

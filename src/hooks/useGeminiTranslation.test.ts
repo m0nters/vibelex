@@ -2,6 +2,7 @@ import { renderHook, act, waitFor } from "@testing-library/react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import { useGeminiTranslation } from "./useGeminiTranslation";
 import { processTranslation } from "@/services";
+import { chromeMock } from "@/test/chromeMock";
 import { AppException } from "@/types";
 
 // ─── Module Mocks ─────────────────────────────────────────────────────────────
@@ -35,19 +36,12 @@ const DICTIONARY_OBJ = {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/**
- * Makes chrome.storage.sync.get behave as a no-op callback for mount effect.
- * The hook calls it as: chrome.storage.sync.get([...keys], callback)
- */
-const mockSyncGetCallback = (data: Record<string, string> = {}) => {
-  vi.mocked(chrome.storage.sync.get as any).mockImplementation(
-    (_keys: string[], callback?: (data: Record<string, string>) => void) => {
-      // If called as a Promise (no callback arg), resolve normally
-      if (!callback) return Promise.resolve(data);
-      // If called with a callback (useEffect), invoke it synchronously
-      callback(data);
-    },
-  );
+// Support both the callback and Promise forms of chrome.storage.sync.get.
+const mockSyncGet = (data: Record<string, string> = {}) => {
+  chromeMock.storage.sync.get.mockImplementation((_keys, callback) => {
+    if (!callback) return Promise.resolve(data);
+    callback(data);
+  });
 };
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
@@ -56,7 +50,7 @@ describe("useGeminiTranslation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Default: storage returns nothing (no saved language prefs)
-    mockSyncGetCallback({});
+    mockSyncGet();
   });
 
   // ─── Initial State ────────────────────────────────────────────────────────
@@ -85,7 +79,7 @@ describe("useGeminiTranslation", () => {
 
   describe("language loading from storage", () => {
     it("loads saved language codes from chrome.storage.sync on mount", async () => {
-      mockSyncGetCallback({
+      mockSyncGet({
         translatedLangCode: "vi",
         sourceLangCode: "en",
       });
@@ -99,7 +93,7 @@ describe("useGeminiTranslation", () => {
     });
 
     it("keeps default codes if storage has no saved prefs", async () => {
-      mockSyncGetCallback({}); // No data
+      mockSyncGet(); // No data
 
       const { result } = renderHook(() => useGeminiTranslation());
 
@@ -208,7 +202,6 @@ describe("useGeminiTranslation", () => {
     });
 
     it("does not replace the active request with an AbortError", async () => {
-      vi.mocked(chrome.storage.sync.get).mockResolvedValue({});
       let rejectFirst!: (error: Error) => void;
       const firstRequest = new Promise<never>((_, reject) => {
         rejectFirst = reject;
@@ -242,8 +235,8 @@ describe("useGeminiTranslation", () => {
   describe("language changes", () => {
     it("persists a target language and re-translates existing text", async () => {
       const stored = { translatedLangCode: "vi", sourceLangCode: "en" };
-      vi.mocked(chrome.storage.sync.get).mockImplementation(async () => stored);
-      vi.mocked(chrome.storage.sync.set).mockResolvedValue(undefined);
+      mockSyncGet(stored);
+      chromeMock.storage.sync.set.mockResolvedValue(undefined);
       vi.mocked(processTranslation).mockResolvedValue(SENTENCE_OBJ);
 
       const { result } = renderHook(() => useGeminiTranslation());
@@ -271,8 +264,7 @@ describe("useGeminiTranslation", () => {
     });
 
     it("persists a source language without translating when no text exists", async () => {
-      vi.mocked(chrome.storage.sync.get).mockResolvedValue({});
-      vi.mocked(chrome.storage.sync.set).mockResolvedValue(undefined);
+      chromeMock.storage.sync.set.mockResolvedValue(undefined);
       const { result } = renderHook(() => useGeminiTranslation());
 
       await act(async () => {
@@ -288,8 +280,7 @@ describe("useGeminiTranslation", () => {
 
     it("keeps the selected language even when persistence fails", async () => {
       const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      vi.mocked(chrome.storage.sync.get).mockResolvedValue({});
-      vi.mocked(chrome.storage.sync.set).mockRejectedValue(
+      chromeMock.storage.sync.set.mockRejectedValue(
         new Error("storage unavailable"),
       );
       const { result } = renderHook(() => useGeminiTranslation());

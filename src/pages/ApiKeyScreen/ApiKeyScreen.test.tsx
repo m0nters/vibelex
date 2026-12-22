@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
+import { chromeMock } from "@/test/chromeMock";
 import { ApiKeyScreen } from "./ApiKeyScreen";
 
 const changeLanguage = vi.hoisted(() => vi.fn());
@@ -17,9 +18,9 @@ const renderScreen = (onApiKeySubmit = vi.fn()) =>
 describe("ApiKeyScreen", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    chrome.storage.sync.set.mockResolvedValue(undefined);
-    chrome.tabs.query.mockResolvedValue([{ id: 7 }, {}, { id: 0 }]);
-    chrome.tabs.sendMessage.mockResolvedValue(undefined);
+    chromeMock.storage.sync.set.mockResolvedValue(undefined);
+    chromeMock.tabs.query.mockResolvedValue([{ id: 7 }, {}, { id: 0 }]);
+    chromeMock.tabs.sendMessage.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -150,7 +151,9 @@ describe("ApiKeyScreen", () => {
     const user = userEvent.setup();
     const onApiKeySubmit = vi.fn();
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    chrome.storage.sync.set.mockRejectedValueOnce(new Error("storage failed"));
+    chromeMock.storage.sync.set.mockRejectedValueOnce(
+      new Error("storage failed"),
+    );
     renderScreen(onApiKeySubmit);
 
     const apiKey = "provider-key-storage-failure";

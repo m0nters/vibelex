@@ -1,3 +1,4 @@
+import { chromeMock } from "@/test/chromeMock";
 import {
   getButtonPosition,
   showDictionaryButton,
@@ -88,8 +89,8 @@ describe("dictionary button", () => {
   });
 
   it("creates, updates, and removes the button with its interactions", async () => {
-    vi.mocked(chrome.storage.sync.get).mockResolvedValue({ appLangCode: "en" });
-    vi.mocked(chrome.storage.local.get).mockResolvedValue({ theme: "light" });
+    chromeMock.storage.sync.get.mockResolvedValue({ appLangCode: "en" });
+    chromeMock.storage.local.get.mockResolvedValue({ theme: "light" });
 
     await showDictionaryButton("hello", 10, 20);
     const button = getDictionaryButton();
@@ -119,8 +120,8 @@ describe("dictionary button", () => {
     const button = document.createElement("div");
     setDictionaryButton(button);
     document.body.appendChild(button);
-    vi.mocked(chrome.storage.sync.get).mockResolvedValue({ appLangCode: "vi" });
-    vi.mocked(chrome.storage.local.get).mockResolvedValue({ theme: "dark" });
+    chromeMock.storage.sync.get.mockResolvedValue({ appLangCode: "vi" });
+    chromeMock.storage.local.get.mockResolvedValue({ theme: "dark" });
 
     await updateDictionaryButton();
 

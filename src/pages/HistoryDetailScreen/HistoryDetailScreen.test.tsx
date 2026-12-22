@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 import { toPng } from "html-to-image";
+import { chromeMock } from "@/test/chromeMock";
 import type { HistoryEntry } from "@/types";
 import { HistoryDetailScreen } from "./HistoryDetailScreen";
 
@@ -37,7 +38,7 @@ const renderScreen = (state: unknown) =>
 describe("HistoryDetailScreen", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    chrome.storage.sync.get.mockResolvedValue({ sourceLangCode: "auto" });
+    chromeMock.storage.sync.get.mockResolvedValue({ sourceLangCode: "auto" });
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   });
 

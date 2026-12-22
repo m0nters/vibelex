@@ -1,8 +1,9 @@
+import { chromeMock } from "@/test/chromeMock";
 import { checkPrivilegePage } from "./checkPrivilegePage";
 
 describe("checkPrivilegePage", () => {
   it("returns false when script execution is allowed", async () => {
-    vi.mocked(chrome.scripting.executeScript).mockResolvedValueOnce([]);
+    chromeMock.scripting.executeScript.mockResolvedValueOnce([]);
 
     await expect(checkPrivilegePage(42)).resolves.toBe(false);
     expect(chrome.scripting.executeScript).toHaveBeenCalledWith({
@@ -12,7 +13,7 @@ describe("checkPrivilegePage", () => {
   });
 
   it("returns true when Chrome rejects script execution", async () => {
-    vi.mocked(chrome.scripting.executeScript).mockRejectedValueOnce(
+    chromeMock.scripting.executeScript.mockRejectedValueOnce(
       new Error("restricted page"),
     );
 

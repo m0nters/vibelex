@@ -1,3 +1,4 @@
+import { chromeMock } from "@/test/chromeMock";
 import { changeLanguage } from "./i18n";
 
 // Mock i18next — the module initializes i18n at import time, so we must
@@ -33,8 +34,8 @@ describe("changeLanguage", () => {
     i18nMock = await getI18nMock();
     i18nMock.language = "en";
 
-    // Ensure chrome.tabs.query returns an array so broadcast logic runs
-    vi.mocked(chrome.tabs.query as any).mockResolvedValue([]);
+    chromeMock.tabs.query.mockResolvedValue([]);
+    chromeMock.tabs.sendMessage.mockResolvedValue(undefined);
   });
 
   it("is a no-op when the requested language is already set", async () => {
@@ -64,12 +65,11 @@ describe("changeLanguage", () => {
 
   it("sends LANGUAGE_CHANGED message to each tab with an id", async () => {
     i18nMock.language = "en";
-    vi.mocked(chrome.tabs.query as any).mockResolvedValue([
+    chromeMock.tabs.query.mockResolvedValueOnce([
       { id: 1 },
       { id: 2 },
       { id: undefined }, // edge case: tab without id
     ]);
-    vi.mocked(chrome.tabs.sendMessage as any).mockResolvedValue(undefined);
 
     await changeLanguage("fr");
 

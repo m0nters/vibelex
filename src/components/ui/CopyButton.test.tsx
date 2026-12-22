@@ -1,4 +1,5 @@
 import { render, screen, fireEvent, act } from "@testing-library/react";
+import { chromeMock } from "@/test/chromeMock";
 import { CopyButton } from "./CopyButton";
 
 // CopyButton clipboard code paths:
@@ -23,6 +24,7 @@ describe("CopyButton", () => {
   });
 
   afterEach(() => {
+    chromeMock.runtime.id = undefined;
     vi.useRealTimers();
   });
 
@@ -56,7 +58,7 @@ describe("CopyButton", () => {
       configurable: true,
       value: execCommand,
     });
-    chrome.runtime.id = "test-extension";
+    chromeMock.runtime.id = "test-extension";
 
     render(<CopyButton text="Extension copy" />);
     fireEvent.click(screen.getByRole("button"));
@@ -64,8 +66,6 @@ describe("CopyButton", () => {
     expect(execCommand).toHaveBeenCalledWith("copy");
     expect(mockClipboardWrite).not.toHaveBeenCalled();
     expect(document.querySelector("textarea")).not.toBeInTheDocument();
-
-    chrome.runtime.id = undefined;
   });
 
   // ─── Copied state ────────────────────────────────────────────────────────────

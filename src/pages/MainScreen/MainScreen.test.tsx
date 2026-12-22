@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
+import { chromeMock } from "@/test/chromeMock";
 import { MainScreen } from "./MainScreen";
 
 const changeLanguage = vi.hoisted(() => vi.fn());
@@ -19,15 +20,15 @@ const renderScreen = (onDeleteApiKey = vi.fn()) =>
 describe("MainScreen", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    chrome.storage.sync.get.mockResolvedValue({
+    chromeMock.storage.sync.get.mockResolvedValue({
       sourceLangCode: "en",
       translatedLangCode: "fr",
       extensionEnabled: false,
     });
-    chrome.storage.sync.set.mockResolvedValue(undefined);
-    chrome.storage.local.set.mockResolvedValue(undefined);
-    chrome.tabs.query.mockResolvedValue([{ id: 9 }]);
-    chrome.tabs.sendMessage.mockResolvedValue(undefined);
+    chromeMock.storage.sync.set.mockResolvedValue(undefined);
+    chromeMock.storage.local.set.mockResolvedValue(undefined);
+    chromeMock.tabs.query.mockResolvedValue([{ id: 9 }]);
+    chromeMock.tabs.sendMessage.mockResolvedValue(undefined);
     checkPrivilegePage.mockResolvedValue(true);
   });
 
@@ -99,12 +100,12 @@ describe("MainScreen", () => {
 
   it("saves source and target language changes while enabled", async () => {
     const user = userEvent.setup();
-    chrome.storage.sync.get.mockResolvedValue({
+    chromeMock.storage.sync.get.mockResolvedValue({
       sourceLangCode: "auto",
       translatedLangCode: "vi",
       extensionEnabled: true,
     });
-    chrome.tabs.query.mockResolvedValue([]);
+    chromeMock.tabs.query.mockResolvedValue([]);
     checkPrivilegePage.mockResolvedValue(false);
     renderScreen();
 
@@ -158,8 +159,10 @@ describe("MainScreen", () => {
 
   it("keeps rendering when settings or privilege checks fail", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    chrome.storage.sync.get.mockRejectedValueOnce(new Error("settings failed"));
-    chrome.tabs.query.mockRejectedValueOnce(new Error("tabs failed"));
+    chromeMock.storage.sync.get.mockRejectedValueOnce(
+      new Error("settings failed"),
+    );
+    chromeMock.tabs.query.mockRejectedValueOnce(new Error("tabs failed"));
 
     renderScreen();
 

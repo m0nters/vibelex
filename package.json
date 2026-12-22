@@ -8,7 +8,8 @@
   },
   "scripts": {
     "build": "cross-env NODE_OPTIONS=--no-warnings npm run test-procedure && npm run build:fast",
-    "build:fast": "tsc -b && npm run lint && vite build && node build-postprocess.mjs",
+    "build:fast": "tsc -b tsconfig.app.json tsconfig.node.json && npm run lint && vite build && node build-postprocess.mjs",
+    "typecheck:test": "tsc -p tsconfig.test.json",
     "lint": "pretty-quick --branch HEAD --pattern \"src/**/*\"",
     "preview": "vite preview",
     "i18n:check": "i18n-check -l public/locales -s en -f i18next -u src/",

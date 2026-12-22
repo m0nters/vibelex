@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
+import { chromeMock } from "@/test/chromeMock";
 import { AppException } from "@/types";
 import { DictionaryPopup } from "./DictionaryPopup";
 
@@ -48,7 +49,7 @@ describe("DictionaryPopup", () => {
     useDarkMode.mockReturnValue({ isDarkMode: false, toggleDarkMode: vi.fn() });
     useGeminiTranslation.mockReturnValue(baseHookState());
     vi.spyOn(window.parent, "postMessage").mockImplementation(() => {});
-    chrome.storage.sync.get.mockResolvedValue({});
+    chromeMock.storage.sync.get.mockResolvedValue({});
   });
 
   it("signals readiness, measures height, and asks the user to select text when idle", () => {

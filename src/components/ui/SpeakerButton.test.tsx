@@ -41,7 +41,7 @@ describe("SpeakerButton", () => {
     await user.click(screen.getByRole("button"));
     const firstCall = vi.mocked(ttsService.speak).mock.calls[0][0];
     await act(async () => {
-      firstCall.onStart?.(new Event("start") as SpeechSynthesisEvent);
+      firstCall.onStart?.();
     });
 
     expect(screen.getByRole("button")).toHaveAttribute("title", "common:stop");
@@ -57,8 +57,8 @@ describe("SpeakerButton", () => {
     await user.click(screen.getByRole("button"));
     const firstCall = vi.mocked(ttsService.speak).mock.calls[0][0];
     await act(async () => {
-      firstCall.onStart?.(new Event("start") as SpeechSynthesisEvent);
-      firstCall.onEnd?.(new Event("end") as SpeechSynthesisEvent);
+      firstCall.onStart?.();
+      firstCall.onEnd?.();
     });
 
     await user.click(screen.getByRole("button"));

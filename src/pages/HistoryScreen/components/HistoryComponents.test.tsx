@@ -5,7 +5,6 @@ import { useState } from "react";
 import { vi } from "vitest";
 import {
   clearHistory,
-  getDisplayText,
   removeHistoryEntries,
   removeHistoryEntry,
   togglePinEntry,
@@ -17,9 +16,9 @@ import { HistoryHeader } from "./HistoryHeader";
 import { HistoryList } from "./HistoryList";
 import { HistoryStorageInfo } from "./HistoryStorageInfo";
 
-vi.mock("@/services", () => ({
+vi.mock("@/services", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services")>()),
   clearHistory: vi.fn(),
-  getDisplayText: vi.fn(),
   removeHistoryEntries: vi.fn(),
   removeHistoryEntry: vi.fn(),
   togglePinEntry: vi.fn(),
@@ -68,10 +67,6 @@ describe("history screen components", () => {
     vi.mocked(removeHistoryEntries).mockResolvedValue(undefined);
     vi.mocked(removeHistoryEntry).mockResolvedValue(undefined);
     vi.mocked(togglePinEntry).mockResolvedValue(undefined);
-    vi.mocked(getDisplayText).mockImplementation((entry: HistoryEntry) => ({
-      primaryText: entry.translation.text ?? "",
-      secondaryText: entry.translation.translation,
-    }));
   });
 
   it("toggles date and alphabet sort directions", async () => {

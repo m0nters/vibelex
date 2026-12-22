@@ -1,4 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from "vitest";
+import { chromeMock } from "@/test/chromeMock";
 import { TranslationResponseJsonSchema } from "@/types";
 import { translateWithGemini } from "./translationService";
 
@@ -29,7 +30,7 @@ vi.mock("@google/genai", () => ({
 describe("translateWithGemini", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(chrome.storage.sync.get as any).mockResolvedValue({
+    chromeMock.storage.sync.get.mockResolvedValue({
       geminiApiKey: "test-api-key",
     });
   });
