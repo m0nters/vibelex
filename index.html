@@ -1,15 +1,52 @@
 <!doctype html>
-<html lang="en">
+<!-- Give the toolbar popup a size even while its app code is loading. -->
+<html lang="en" style="width: 25rem; height: 35.875rem">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dictionary Extension</title>
+  <script src="/popup-theme.js"></script>
+  <link rel="stylesheet" href="/src/index.css" />
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .logo-shimmer {
+        mask: url("/icons/icon128.png") center / contain no-repeat;
+      }
+
+      .logo-shimmer::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 25%, #fff9 50%, transparent 75%);
+        animation: shimmer 1.35s ease-in-out -0.26s infinite;
+      }
+
+      @keyframes shimmer {
+        from { transform: translateX(-100%); }
+        65%, to { transform: translateX(100%); }
+      }
+    }
+  </style>
 </head>
 
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
+<body
+  style="margin: 0; height: 100%"
+  class="relative bg-linear-to-br from-indigo-50 to-purple-50 dark:from-gray-900 dark:to-slate-900"
+>
+  <div id="root" class="peer h-full"></div>
+  <!-- Keep the logo until KeepAlive has attached the first screen. -->
+  <div
+    class="absolute inset-0 grid place-items-center peer-has-[.popup-screen]:hidden"
+    role="progressbar"
+    aria-label="VibeLex"
+  >
+    <div class="relative size-22 drop-shadow-lg drop-shadow-indigo-500/20">
+      <img src="/icons/icon128.png" width="88" height="88" alt="" />
+      <span class="logo-shimmer absolute inset-0"></span>
+    </div>
+  </div>
+  <script type="module" src="/src/popup.ts"></script>
 </body>
 
 </html>

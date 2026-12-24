@@ -1,5 +1,6 @@
+// DictionaryPopup mounts its own React root when imported by the iframe.
+// Keep that entry point out of the shared screen exports.
 export * from "./ApiKeyScreen";
-export * from "./DictionaryPopup";
 export * from "./HistoryDetailScreen";
 export * from "./HistoryScreen";
 export * from "./MainScreen";

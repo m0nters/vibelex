@@ -30,9 +30,10 @@ function CachedScreens({
   const activeCacheKey = `${location.key}:${apiKey ? "configured" : "setup"}`;
 
   return (
-    <div className="relative h-143.5 w-100 overflow-hidden bg-linear-to-br from-indigo-50 to-purple-50 dark:from-gray-900 dark:to-slate-900">
+    <div className="relative h-full w-full overflow-hidden">
       <KeepAlive
         activeCacheKey={activeCacheKey}
+        cacheNodeClassName="popup-screen"
         max={MAX_CACHED_VISITS}
         enableActivity
       >
@@ -65,8 +66,9 @@ function CachedScreens({
 }
 
 function App() {
-  const { i18n } = useTranslation();
-  const [apiKey, setApiKey] = useState<string | null>(null);
+  const { i18n, ready } = useTranslation();
+  // undefined means the initial read is pending. null means no key was saved.
+  const [apiKey, setApiKey] = useState<string | null>();
 
   // Load saved settings once at mount
   useEffect(() => {
@@ -78,18 +80,19 @@ function App() {
         }>(["appLangCode", "geminiApiKey"]);
 
         if (data.appLangCode && data.appLangCode !== i18n.language) {
-          changeLanguage(data.appLangCode);
+          await changeLanguage(data.appLangCode);
         }
 
-        if (data.geminiApiKey) {
-          setApiKey(data.geminiApiKey);
-        }
+        setApiKey(data.geminiApiKey || null);
       } catch (error) {
         console.error("Failed to load settings from storage:", error);
+        setApiKey(null);
       }
     };
     loadSettings();
   }, []);
+
+  if (apiKey === undefined || !ready) return null;
 
   const handleApiKeySubmit = (newApiKey: string) => {
     setApiKey(newApiKey);
