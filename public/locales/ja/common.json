@@ -6,6 +6,8 @@
   "lightMode": "ライトモードを有効にする",
   "cancel": "キャンセル",
   "close": "閉じる",
+  "updateTitle": "VibeLex を更新しました",
+  "updateVersion": "現在のバージョンは {{version}} です。",
   "speak": "話す",
   "stop": "停止",
   "dropdown": {

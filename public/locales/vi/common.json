@@ -6,6 +6,8 @@
   "lightMode": "Bật chế độ sáng",
   "cancel": "Hủy",
   "close": "Đóng",
+  "updateTitle": "Đã cập nhật VibeLex",
+  "updateVersion": "Bạn đang dùng phiên bản {{version}}.",
   "speak": "Nói",
   "stop": "Dừng",
   "dropdown": {

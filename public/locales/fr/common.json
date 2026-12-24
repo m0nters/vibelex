@@ -6,6 +6,8 @@
   "lightMode": "Activer le mode clair",
   "cancel": "Annuler",
   "close": "Fermer",
+  "updateTitle": "VibeLex a été mis à jour",
+  "updateVersion": "Vous utilisez maintenant la version {{version}}.",
   "speak": "Parler",
   "stop": "Arrêter",
   "dropdown": {

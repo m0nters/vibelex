@@ -6,6 +6,8 @@
   "lightMode": "라이트 모드 활성화",
   "cancel": "취소",
   "close": "닫기",
+  "updateTitle": "VibeLex 업데이트 완료",
+  "updateVersion": "현재 {{version}} 버전을 사용 중입니다.",
   "speak": "말하기",
   "stop": "멈춤",
   "dropdown": {

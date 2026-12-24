@@ -41,6 +41,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         popup: "./index.html",
+        updated: "./updated.html",
         "dictionary-popup": "./public/dictionary-popup.html",
         "thank-you": "./public/thank-you.html",
         "content-script": "./src/content-script/index.ts",

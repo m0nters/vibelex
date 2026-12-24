@@ -6,6 +6,8 @@
   "lightMode": "启用浅色模式",
   "cancel": "取消",
   "close": "关闭",
+  "updateTitle": "VibeLex 已更新",
+  "updateVersion": "您当前使用的版本是 {{version}}。",
   "speak": "说话",
   "stop": "停止",
   "dropdown": {

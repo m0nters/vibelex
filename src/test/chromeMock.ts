@@ -1,6 +1,10 @@
 import { vi } from "vitest";
 
 type StorageItems = Record<string, unknown>;
+type TabUpdatedListener = (
+  tabId: number,
+  change: chrome.tabs.OnUpdatedInfo,
+) => void;
 
 export const createStorageAreaMock = () => ({
   get: vi.fn<
@@ -32,6 +36,7 @@ export const createChromeMock = () => ({
   },
   runtime: {
     id: undefined as string | undefined,
+    getManifest: vi.fn<() => { version: string }>(),
     getURL: vi.fn((path: string) => `chrome-extension://test/${path}`),
     sendMessage: vi.fn(),
     onMessage: {
@@ -39,7 +44,7 @@ export const createChromeMock = () => ({
       removeListener: vi.fn(),
     },
     onInstalled: {
-      addListener: vi.fn(),
+      addListener: vi.fn<typeof chrome.runtime.onInstalled.addListener>(),
       removeListener: vi.fn(),
     },
     setUninstallURL: vi.fn(),
@@ -49,12 +54,21 @@ export const createChromeMock = () => ({
     },
   },
   tabs: {
+    onUpdated: {
+      addListener: vi.fn<(listener: TabUpdatedListener) => void>(),
+      removeListener: vi.fn<(listener: TabUpdatedListener) => void>(),
+    },
     query:
       vi.fn<
         (query: chrome.tabs.QueryInfo) => Promise<Partial<chrome.tabs.Tab>[]>
       >(),
     sendMessage: vi.fn<(tabId: number, message: unknown) => Promise<unknown>>(),
     create: vi.fn(),
+  },
+  action: {
+    getPopup: vi.fn<(details: chrome.action.TabDetails) => Promise<string>>(),
+    setPopup: vi.fn<(details: chrome.action.PopupDetails) => Promise<void>>(),
+    openPopup: vi.fn<() => Promise<void>>(),
   },
   scripting: {
     executeScript:

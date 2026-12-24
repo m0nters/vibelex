@@ -6,6 +6,8 @@
   "lightMode": "Hellmodus aktivieren",
   "cancel": "Abbrechen",
   "close": "Schließen",
+  "updateTitle": "VibeLex aktualisiert",
+  "updateVersion": "Sie verwenden jetzt Version {{version}}.",
   "speak": "Sprechen",
   "stop": "Stoppen",
   "dropdown": {
